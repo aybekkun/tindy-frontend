@@ -1,7 +1,9 @@
 node_modules/
+dist/
 coverage/
+src/app/route-tree.gen.ts
+src/lib/api/generated/
 .pnpm-store/
 pnpm-lock.yaml
 package-lock.json
-pnpm-lock.yaml
 yarn.lock

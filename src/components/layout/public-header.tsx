@@ -1,0 +1,252 @@
+import { useState } from "react"
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router"
+import { useQueryClient } from "@tanstack/react-query"
+import { cn } from "cn"
+import {
+  Award,
+  BookOpen,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Moon,
+  Settings,
+  Sun,
+} from "lucide-react"
+
+import { Logo } from "@/components/shared/logo"
+import { UserAccountMenu } from "@/components/shared/user-account-menu"
+import { UserAvatar } from "@/components/shared/user-avatar"
+import { useTheme } from "@/components/theme-provider"
+import { Button } from "@/components/ui/button"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import { useLogout } from "@/features/auth/api"
+import { useAuthStore } from "@/stores/auth-store"
+import { formatPhone } from "@/utils/format"
+
+export function PublicHeader() {
+  const user = useAuthStore((state) => state.user)
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { theme, setTheme } = useTheme()
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const logout = useLogout({
+    onSuccess: () => {
+      queryClient.clear()
+      void navigate({ to: "/" })
+    },
+    onError: () => {
+      queryClient.clear()
+      void navigate({ to: "/" })
+    },
+  })
+
+  const navItems = [
+    { label: "Главная", to: "/" as const },
+    { label: "Курсы", to: "/courses" as const },
+    ...(user ? [{ label: "Кабинет", to: "/account" as const }] : []),
+  ]
+
+  const isDark =
+    theme === "dark" ||
+    (theme === "system" &&
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches)
+
+  const toggleTheme = () => {
+    setTheme(isDark ? "light" : "dark")
+  }
+
+  return (
+    <header className="sticky inset-x-0 top-0 z-50 border-b border-border/70 bg-background/92 backdrop-blur-md">
+      <div className="frame-container">
+        <div className="flex h-16 items-center justify-between gap-4 px-1 sm:px-3">
+          <div className="flex items-center gap-8">
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 rounded-lg font-display text-lg font-semibold tracking-tight"
+            >
+              <Logo className="h-7 w-auto" />
+              <span>Tindy</span>
+            </Link>
+
+            <nav
+              aria-label="Основная навигация"
+              className="hidden items-center gap-1 md:flex"
+            >
+              {navItems.map((item) => {
+                const active =
+                  item.to === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.to)
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={cn(
+                      "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                      active
+                        ? "bg-secondary text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              })}
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label="Переключить тему"
+              className="text-muted-foreground hover:text-foreground"
+            >
+              {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+            </Button>
+
+            {user ? (
+              <div className="hidden md:block">
+                <UserAccountMenu user={user} showName />
+              </div>
+            ) : (
+              <div className="hidden items-center gap-2 md:flex">
+                <Button size="sm" asChild>
+                  <Link to="/login">Войти по Telegram</Link>
+                </Button>
+              </div>
+            )}
+
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="md:hidden"
+                  aria-label="Открыть меню"
+                >
+                  {user ? (
+                    <UserAvatar
+                      fullName={user.fullName}
+                      phone={user.phone}
+                      avatarUrl={user.avatarUrl}
+                      size="sm"
+                    />
+                  ) : (
+                    <Menu className="size-5" />
+                  )}
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-80 p-6">
+                <SheetHeader className="text-left">
+                  <SheetTitle className="flex items-center gap-2 font-display">
+                    <Logo className="h-6 w-auto" />
+                    Tindy
+                  </SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Навигация по платформе
+                  </SheetDescription>
+                </SheetHeader>
+
+                {user && (
+                  <div className="mt-5 flex items-center gap-3 rounded-2xl border border-border bg-secondary/50 p-3">
+                    <UserAvatar
+                      fullName={user.fullName}
+                      phone={user.phone}
+                      avatarUrl={user.avatarUrl}
+                      size="md"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">
+                        {user.fullName || "Ученик Tindy"}
+                      </p>
+                      <p className="truncate font-mono text-xs text-muted-foreground">
+                        {formatPhone(user.phone)}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                <nav className="mt-6 flex flex-col gap-2">
+                  <Link
+                    to="/"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
+                  >
+                    Главная
+                  </Link>
+                  <Link
+                    to="/courses"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
+                  >
+                    <BookOpen className="size-4" />
+                    Каталог курсов
+                  </Link>
+                  {user ? (
+                    <>
+                      <Link
+                        to="/account"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
+                      >
+                        <LayoutDashboard className="size-4" />
+                        Моё обучение
+                      </Link>
+                      <Link
+                        to="/account/certificates"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
+                      >
+                        <Award className="size-4" />
+                        Сертификаты
+                      </Link>
+                      <Link
+                        to="/account/settings"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
+                      >
+                        <Settings className="size-4" />
+                        Настройки
+                      </Link>
+                      <Button
+                        variant="outline"
+                        className="mt-4 w-full text-destructive"
+                        onClick={() => {
+                          setMobileOpen(false)
+                          logout.mutate()
+                        }}
+                      >
+                        <LogOut className="size-4" />
+                        Выйти
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      className="mt-4 w-full"
+                      asChild
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      <Link to="/login">Войти через Telegram</Link>
+                    </Button>
+                  )}
+                </nav>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </div>
+    </header>
+  )
+}
