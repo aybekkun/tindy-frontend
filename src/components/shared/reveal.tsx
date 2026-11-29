@@ -1,4 +1,6 @@
-import { type HTMLMotionProps, motion, useReducedMotion } from "framer-motion"
+import { type HTMLMotionProps, m } from "framer-motion"
+
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 
 interface RevealProps extends HTMLMotionProps<"div"> {
   delay?: number
@@ -14,7 +16,7 @@ export function Reveal({
   const reduceMotion = useReducedMotion()
 
   return (
-    <motion.div
+    <m.div
       initial={reduceMotion ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -12% 0px" }}
@@ -22,6 +24,6 @@ export function Reveal({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }

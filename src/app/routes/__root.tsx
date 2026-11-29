@@ -7,9 +7,14 @@ import {
 } from "@tanstack/react-router"
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools"
 
+import { Seo } from "@/components/shared/seo"
 import { Button } from "@/components/ui/button"
 import { env } from "@/config/env"
-import { ensureAuthenticated } from "@/lib/auth-bootstrap"
+import {
+  markUnauthenticated,
+  syncAuthenticatedUser,
+} from "@/lib/auth-bootstrap"
+import { useSession } from "@/lib/auth-client"
 import { useAuthStore } from "@/stores/auth-store"
 
 export type RouterContext = {
@@ -24,15 +29,29 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 function RootComponent() {
   const { queryClient } = Route.useRouteContext()
   const status = useAuthStore((s) => s.status)
+  const sessionQuery = useSession()
 
+  // Single-flight Better Auth session sync with Zustand LMS profile store
   useEffect(() => {
-    if (status === "idle") {
-      void ensureAuthenticated(queryClient)
+    if (sessionQuery.isPending) return
+
+    if (sessionQuery.data?.session) {
+      if (status !== "authenticated" && status !== "authenticating") {
+        void syncAuthenticatedUser(queryClient)
+      }
+    } else if (status !== "unauthenticated") {
+      markUnauthenticated(queryClient)
     }
-  }, [queryClient, status])
+  }, [queryClient, sessionQuery.data?.session, sessionQuery.isPending, status])
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-md"
+      >
+        Перейти к основному содержимому
+      </a>
       <Outlet />
       {env.IS_DEV ? <TanStackRouterDevtools position="bottom-right" /> : null}
     </>
@@ -41,7 +60,8 @@ function RootComponent() {
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-center">
+    <div className="flex min-h-svh flex-col items-center justify-center gap-4 bg-background p-6 text-center">
+      <Seo title="Страница не найдена" noIndex />
       <p className="font-mono text-sm font-medium text-muted-foreground">404</p>
       <h1 className="font-display text-2xl font-medium tracking-tight">
         Страница не найдена

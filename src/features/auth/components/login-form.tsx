@@ -37,7 +37,7 @@ export function LoginForm({ onSuccess, redirect }: LoginFormProps) {
   })
 
   const onSubmit = (values: LoginInput) => {
-    login.mutate({ body: values })
+    login.mutate(values)
   }
 
   return (
@@ -88,7 +88,7 @@ export function LoginForm({ onSuccess, redirect }: LoginFormProps) {
             {login.isPending ? (
               <>
                 <Loader2Icon className="animate-spin" />
-                Выполняется вход...
+                Выполняется вход…
               </>
             ) : (
               "Войти"

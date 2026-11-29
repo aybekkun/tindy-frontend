@@ -9,9 +9,9 @@ export const Route = createFileRoute("/_public")({
 
 function PublicLayout() {
   return (
-    <div className="flex min-h-svh flex-col bg-background">
+    <div className="flex min-h-svh flex-col overflow-x-clip bg-stone-100 dark:bg-background">
       <PublicHeader />
-      <div className="flex-1">
+      <div id="main-content" className="flex-1">
         <Outlet />
       </div>
       <PublicFooter />

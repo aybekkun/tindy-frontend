@@ -1,5 +1,9 @@
 import { jsPDF } from "jspdf"
 
+import {
+  drawSecurityOverlayOnCanvas,
+  renderBlueStippleWaveCanvas,
+} from "@/features/certificates/utils/certificate-security-art"
 import type { CertificateDto, CertificateVerifyDto } from "@/types/api"
 import { formatShortDate } from "@/utils/format"
 
@@ -42,100 +46,135 @@ export function downloadCertificatePdf(
   const width = 1754
   const height = 1240
   const canvas = document.createElement("canvas")
-  canvas.width = width
-  canvas.height = height
   const ctx = canvas.getContext("2d")
   if (!ctx) return
 
-  // Warm paper background
-  ctx.fillStyle = "#f9f8f4"
+  // 1. Deep-blue stipple wave texture background
+  renderBlueStippleWaveCanvas(canvas, width, height)
+
+  // 2. Left-side dark radial scrim to keep typography crisp over waves
+  const scrim = ctx.createRadialGradient(
+    width * 0.25,
+    height * 0.42,
+    80,
+    width * 0.35,
+    height * 0.5,
+    width * 0.85
+  )
+  scrim.addColorStop(0, "rgba(4, 9, 24, 0.86)")
+  scrim.addColorStop(0.65, "rgba(4, 9, 24, 0.45)")
+  scrim.addColorStop(1, "rgba(4, 9, 24, 0.12)")
+  ctx.fillStyle = scrim
   ctx.fillRect(0, 0, width, height)
 
-  // Outer editorial dark border
-  ctx.strokeStyle = "#18181b"
-  ctx.lineWidth = 18
-  ctx.strokeRect(48, 48, width - 96, height - 96)
+  // 3. Banknote guilloche waves, rosette seal, security border, and microprint
+  drawSecurityOverlayOnCanvas(ctx, width, height, certificate.code)
 
-  // Subtle blue inner frame
-  ctx.strokeStyle = "#2563eb"
-  ctx.lineWidth = 3
-  ctx.strokeRect(76, 76, width - 152, height - 152)
+  // 4. Top header: Brand + serial pill
+  ctx.fillStyle = "#60a5fa"
+  ctx.font = "700 36px Onest, Geist, Arial, sans-serif"
+  ctx.fillText("TINDY", 136, 170)
 
-  // Top brand badge
-  ctx.fillStyle = "#2563eb"
-  ctx.font = "600 32px Onest, Geist, Arial, sans-serif"
-  ctx.fillText("TINDY", 136, 172)
-
-  ctx.fillStyle = "#71717a"
-  ctx.font = "500 22px monospace"
-  ctx.fillText(`CERTIFICATE · ${certificate.code}`, 136, 212)
-
-  // Main heading
-  ctx.fillStyle = "#18181b"
-  ctx.font = "600 84px Onest, Geist, Arial, sans-serif"
-  ctx.fillText("СЕРТИФИКАТ", 136, 355)
-
-  ctx.fillStyle = "#52525b"
-  ctx.font = "400 30px Geist, Arial, sans-serif"
-  ctx.fillText("Настоящий сертификат подтверждает, что", 136, 425)
-
-  // Student Full Name
-  ctx.fillStyle = "#2563eb"
-  ctx.font = "600 66px Georgia, 'EB Garamond', serif"
-  ctx.fillText(certificate.studentFullName, 136, 520)
-
-  // Underline
-  ctx.strokeStyle = "#e4e4e7"
+  const badgeText = `№ ${certificate.code}`
+  ctx.font = "600 22px monospace"
+  const badgeW = ctx.measureText(badgeText).width + 44
+  const badgeX = 136
+  const badgeY = 198
+  ctx.fillStyle = "rgba(56, 189, 248, 0.14)"
+  ctx.strokeStyle = "rgba(147, 197, 253, 0.42)"
   ctx.lineWidth = 2
   ctx.beginPath()
-  ctx.moveTo(136, 554)
-  ctx.lineTo(1160, 554)
+  ctx.roundRect(badgeX, badgeY, badgeW, 44, 22)
+  ctx.fill()
   ctx.stroke()
 
-  ctx.fillStyle = "#52525b"
+  ctx.fillStyle = "#bae6fd"
+  ctx.fillText(badgeText, badgeX + 22, badgeY + 30)
+
+  // 5. Main Certificate Title
+  ctx.fillStyle = "#ffffff"
+  ctx.font = "700 88px Onest, Geist, Arial, sans-serif"
+  ctx.fillText("СЕРТИФИКАТ", 136, 368)
+
+  ctx.fillStyle = "rgba(186, 230, 253, 0.85)"
+  ctx.font = "400 30px Geist, Arial, sans-serif"
+  ctx.fillText("Настоящий документ подтверждает, что", 136, 434)
+
+  // 6. Student Full Name
+  ctx.fillStyle = "#93c5fd"
+  ctx.font = "700 68px Onest, Geist, Arial, sans-serif"
+  ctx.fillText(certificate.studentFullName, 136, 532)
+
+  // Luminous blue rule under student name
+  const lineGrad = ctx.createLinearGradient(136, 0, 1140, 0)
+  lineGrad.addColorStop(0, "rgba(56, 189, 248, 0.85)")
+  lineGrad.addColorStop(1, "rgba(56, 189, 248, 0.08)")
+  ctx.strokeStyle = lineGrad
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.moveTo(136, 566)
+  ctx.lineTo(1140, 566)
+  ctx.stroke()
+
+  ctx.fillStyle = "rgba(224, 242, 254, 0.82)"
   ctx.font = "400 30px Geist, Arial, sans-serif"
   ctx.fillText(
     "успешно прошёл(а) 100% программы образовательного курса",
     136,
-    626
+    638
   )
 
-  // Course Title (wrapped)
-  ctx.fillStyle = "#18181b"
-  ctx.font = "600 46px Georgia, 'EB Garamond', serif"
-  const titleLines = wrapText(ctx, `«${certificate.courseTitle}»`, 1080)
-  let y = 702
+  // 7. Course Title (wrapped)
+  ctx.fillStyle = "#ffffff"
+  ctx.font = "600 46px Onest, Geist, Arial, sans-serif"
+  const titleLines = wrapText(ctx, `«${certificate.courseTitle}»`, 1040)
+  let y = 716
   for (const line of titleLines.slice(0, 3)) {
     ctx.fillText(line, 136, y)
-    y += 62
+    y += 64
   }
 
-  // Footer metadata
-  const footerY = 1040
-  ctx.fillStyle = "#71717a"
-  ctx.font = "500 22px Geist, Arial, sans-serif"
-  ctx.fillText("Преподаватель", 136, footerY)
-  ctx.fillText("Дата выдачи", 620, footerY)
+  // 8. Footer metadata grid
+  const footerY = 1020
+  ctx.strokeStyle = "rgba(147, 197, 253, 0.22)"
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.moveTo(136, footerY - 38)
+  ctx.lineTo(1140, footerY - 38)
+  ctx.stroke()
 
-  ctx.fillStyle = "#18181b"
+  ctx.fillStyle = "rgba(147, 197, 253, 0.68)"
+  ctx.font = "600 18px monospace"
+  ctx.fillText("ПРЕПОДАВАТЕЛЬ", 136, footerY)
+  ctx.fillText("ДАТА ВЫДАЧИ", 620, footerY)
+
+  ctx.fillStyle = "#ffffff"
   ctx.font = "600 28px Geist, Arial, sans-serif"
   ctx.fillText(certificate.teacherName, 136, footerY + 42)
   ctx.fillText(formatShortDate(certificate.issuedAt), 620, footerY + 42)
 
-  // QR block bottom right
+  // 9. Protected QR verification block on bottom right
   if (qrCanvas) {
-    const qrBoxX = width - 420
-    const qrBoxY = height - 410
-    ctx.fillStyle = "#ffffff"
-    ctx.fillRect(qrBoxX, qrBoxY, 260, 260)
-    ctx.strokeStyle = "#e4e4e7"
-    ctx.lineWidth = 2
-    ctx.strokeRect(qrBoxX, qrBoxY, 260, 260)
-    ctx.drawImage(qrCanvas, qrBoxX + 18, qrBoxY + 18, 224, 224)
+    const qrBoxX = width - 404
+    const qrBoxY = height - 416
+    const qrBoxW = 268
+    const qrBoxH = 290
 
-    ctx.fillStyle = "#71717a"
-    ctx.font = "500 18px monospace"
-    ctx.fillText("СКАНИРУЙТЕ ДЛЯ ПРОВЕРКИ", qrBoxX + 10, qrBoxY + 292)
+    ctx.fillStyle = "rgba(255, 255, 255, 0.97)"
+    ctx.strokeStyle = "rgba(147, 197, 253, 0.75)"
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.roundRect(qrBoxX, qrBoxY, qrBoxW, qrBoxH, 24)
+    ctx.fill()
+    ctx.stroke()
+
+    ctx.drawImage(qrCanvas, qrBoxX + 24, qrBoxY + 24, 220, 220)
+
+    ctx.fillStyle = "#475569"
+    ctx.font = "500 14px monospace"
+    ctx.textAlign = "center"
+    ctx.fillText(certificate.code, qrBoxX + qrBoxW / 2, qrBoxY + 270)
+    ctx.textAlign = "left"
   }
 
   const imageData = canvas.toDataURL("image/png")

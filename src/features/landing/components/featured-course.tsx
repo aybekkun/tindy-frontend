@@ -27,7 +27,7 @@ export function FeaturedCourse({ course }: FeaturedCourseProps) {
   return (
     <section className="frame-container pt-2 pb-3 sm:pb-5">
       <BlurFade>
-        <div className="relative isolate overflow-hidden rounded-[1.75rem] border border-inverse-foreground/10 bg-inverse text-inverse-foreground">
+        <div className="relative isolate overflow-hidden rounded-2xl border border-inverse-foreground/10 bg-inverse text-inverse-foreground sm:rounded-[1.75rem]">
           <Squares
             direction="diagonal"
             speed={0.35}
@@ -38,11 +38,10 @@ export function FeaturedCourse({ course }: FeaturedCourseProps) {
 
           <BorderBeam size={240} duration={11} borderWidth={1.5} />
 
-          <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:gap-14 lg:p-14">
-            <div>
+          <div className="grid grid-cols-1 items-center gap-6 p-5 sm:gap-8 sm:p-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,460px)] lg:gap-12 lg:p-12">
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-highlight/30 bg-highlight/10 px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-highlight">
-                  <span className="size-1.5 rounded-full bg-highlight" />
+                <span className="inline-flex items-center rounded-full border border-highlight/30 bg-highlight/10 px-3 py-1 text-xs font-medium text-highlight">
                   Выбор платформы
                 </span>
 
@@ -59,22 +58,22 @@ export function FeaturedCourse({ course }: FeaturedCourseProps) {
                 ) : null}
               </div>
 
-              <h2 className="mt-6 font-serif text-display-lg font-medium tracking-[-0.02em]">
+              <h2 className="mt-4 font-display text-2xl leading-tight font-semibold tracking-tight sm:mt-6 sm:text-display-lg">
                 {course.title}
               </h2>
 
               {course.shortDescription && (
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-inverse-foreground/75 sm:text-lg">
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-inverse-foreground/75 sm:mt-4 sm:text-lg">
                   {course.shortDescription}
                 </p>
               )}
 
-              <p className="mt-5 text-sm text-inverse-foreground/60">
-                {pluralize(course.lessonsCount, LESSON_FORMS)} · Преподаватель:{" "}
-                {course.teacherName}
-              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-inverse-foreground/75">
+                <span>{pluralize(course.lessonsCount, LESSON_FORMS)}</span>
+                <span>Преподаватель: {course.teacherName}</span>
+              </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <div className="mt-6 flex flex-col gap-4 border-t border-inverse-foreground/12 pt-5 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pt-6">
                 {!course.hasAccess && (
                   <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="font-display text-display-md font-medium tabular-nums">
@@ -93,7 +92,12 @@ export function FeaturedCourse({ course }: FeaturedCourseProps) {
                   </span>
                 )}
 
-                <Button size="lg" variant="highlight" asChild>
+                <Button
+                  size="lg"
+                  variant="highlight"
+                  className="w-full sm:w-auto"
+                  asChild
+                >
                   <Link to="/courses/$slug" params={{ slug: course.slug }}>
                     {course.hasAccess ? "Продолжить курс" : "Открыть курс"}
                     <ArrowRight />
@@ -110,6 +114,7 @@ export function FeaturedCourse({ course }: FeaturedCourseProps) {
               <CourseCover
                 thumbnailUrl={course.thumbnailUrl}
                 title={course.title}
+                priority
                 imageClassName="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             </Link>

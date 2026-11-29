@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdminBanUserData, AdminBanUserErrors, AdminBanUserResponses, AdminListUsersData, AdminListUsersErrors, AdminListUsersResponses, AdminUnbanUserData, AdminUnbanUserErrors, AdminUnbanUserResponses, AdminUpdateUserRoleData, AdminUpdateUserRoleErrors, AdminUpdateUserRoleResponses, BanCourseData, BanCourseErrors, BanCourseResponses, CompleteLessonData, CompleteLessonErrors, CompleteLessonResponses, CreateCourseData, CreateCourseErrors, CreateCourseResponses, CreateCourseSectionData, CreateCourseSectionErrors, CreateCourseSectionResponses, CreateLessonData, CreateLessonErrors, CreateLessonResponses, CreateTodoData, CreateTodoErrors, CreateTodoResponses, DeleteCourseData, DeleteCourseErrors, DeleteCourseResponses, DeleteCourseSectionData, DeleteCourseSectionErrors, DeleteCourseSectionResponses, DeleteLessonData, DeleteLessonErrors, DeleteLessonResponses, DeleteTodoData, DeleteTodoErrors, DeleteTodoResponses, DownloadLessonAttachmentData, DownloadLessonAttachmentErrors, GetCourseBySlugData, GetCourseBySlugErrors, GetCourseBySlugResponses, GetCourseProgressData, GetCourseProgressErrors, GetCourseProgressResponses, GetCsrfTokenData, GetCsrfTokenResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetLandingPageData, GetLandingPageResponses, GetLessonByIdData, GetLessonByIdErrors, GetLessonByIdResponses, GetLivenessData, GetLivenessResponses, GetMeData, GetMeErrors, GetMeResponses, GetMyLearningOverviewData, GetMyLearningOverviewErrors, GetMyLearningOverviewResponses, GetQuizForManagementData, GetQuizForManagementErrors, GetQuizForManagementResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetSiteSettingsData, GetSiteSettingsResponses, GetTeacherDashboardData, GetTeacherDashboardErrors, GetTeacherDashboardResponses, GetTodoByIdData, GetTodoByIdErrors, GetTodoByIdResponses, GrantCourseAccessData, GrantCourseAccessErrors, GrantCourseAccessResponses, GrantQuizExtraAttemptsData, GrantQuizExtraAttemptsErrors, GrantQuizExtraAttemptsResponses, IssueCertificateData, IssueCertificateErrors, IssueCertificateResponses, ListCoursesData, ListCoursesErrors, ListCoursesResponses, ListEnrollmentsData, ListEnrollmentsErrors, ListEnrollmentsResponses, ListLandingSectionsData, ListLandingSectionsErrors, ListLandingSectionsResponses, ListManagedCoursesData, ListManagedCoursesErrors, ListManagedCoursesResponses, ListMyCertificatesData, ListMyCertificatesErrors, ListMyCertificatesResponses, ListMyEnrolledCoursesData, ListMyEnrolledCoursesErrors, ListMyEnrolledCoursesResponses, ListMyQuizAttemptsData, ListMyQuizAttemptsErrors, ListMyQuizAttemptsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, ListQuizResultsData, ListQuizResultsErrors, ListQuizResultsResponses, ListTeacherLedgerData, ListTeacherLedgerErrors, ListTeacherLedgerResponses, ListTodosData, ListTodosErrors, ListTodosResponses, LoginData, LoginErrors, LoginResponses, LogoutAllData, LogoutAllErrors, LogoutAllResponses, LogoutData, LogoutErrors, LogoutResponses, RecordTeacherPayoutData, RecordTeacherPayoutErrors, RecordTeacherPayoutResponses, RefreshTokenData, RefreshTokenErrors, RefreshTokenResponses, RegisterData, RegisterErrors, RegisterResponses, ReorderCoursesData, ReorderCourseSectionsData, ReorderCourseSectionsErrors, ReorderCourseSectionsResponses, ReorderCoursesErrors, ReorderCoursesResponses, ReorderLandingSectionsData, ReorderLandingSectionsErrors, ReorderLandingSectionsResponses, ReorderLessonsData, ReorderLessonsErrors, ReorderLessonsResponses, RequestTelegramOtpData, RequestTelegramOtpErrors, RequestTelegramOtpResponses, RevokeMySessionData, RevokeMySessionErrors, RevokeMySessionResponses, SubmitQuizAttemptData, SubmitQuizAttemptErrors, SubmitQuizAttemptResponses, TelegramWebhookData, TelegramWebhookErrors, TelegramWebhookResponses, UnbanCourseData, UnbanCourseErrors, UnbanCourseResponses, UncompleteLessonData, UncompleteLessonErrors, UncompleteLessonResponses, UpdateCourseData, UpdateCourseErrors, UpdateCourseResponses, UpdateCourseSectionData, UpdateCourseSectionErrors, UpdateCourseSectionResponses, UpdateLandingSectionData, UpdateLandingSectionErrors, UpdateLandingSectionResponses, UpdateLessonData, UpdateLessonErrors, UpdateLessonResponses, UpdateMyProfileData, UpdateMyProfileErrors, UpdateMyProfileResponses, UpdateSiteSettingsData, UpdateSiteSettingsErrors, UpdateSiteSettingsResponses, UpdateTodoData, UpdateTodoErrors, UpdateTodoResponses, UpsertLessonQuizData, UpsertLessonQuizErrors, UpsertLessonQuizResponses, VerifyCertificateData, VerifyCertificateErrors, VerifyCertificateResponses, VerifyTelegramOtpData, VerifyTelegramOtpErrors, VerifyTelegramOtpResponses } from './types.gen';
+import type { CompleteLessonData, CompleteLessonErrors, CompleteLessonResponses, DownloadLessonAttachmentData, DownloadLessonAttachmentErrors, GetCourseBySlugData, GetCourseBySlugErrors, GetCourseBySlugResponses, GetCourseProgressData, GetCourseProgressErrors, GetCourseProgressResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetLandingPageData, GetLandingPageResponses, GetLessonByIdData, GetLessonByIdErrors, GetLessonByIdResponses, GetLivenessData, GetLivenessResponses, GetMeData, GetMeErrors, GetMeResponses, GetMyLearningOverviewData, GetMyLearningOverviewErrors, GetMyLearningOverviewResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetSiteSettingsData, GetSiteSettingsResponses, IssueCertificateData, IssueCertificateErrors, IssueCertificateResponses, ListCoursesData, ListCoursesErrors, ListCoursesResponses, ListMyCertificatesData, ListMyCertificatesErrors, ListMyCertificatesResponses, ListMyEnrolledCoursesData, ListMyEnrolledCoursesErrors, ListMyEnrolledCoursesResponses, ListMyQuizAttemptsData, ListMyQuizAttemptsErrors, ListMyQuizAttemptsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, RevokeMySessionData, RevokeMySessionErrors, RevokeMySessionResponses, SubmitQuizAttemptData, SubmitQuizAttemptErrors, SubmitQuizAttemptResponses, UncompleteLessonData, UncompleteLessonErrors, UncompleteLessonResponses, UpdateLessonStudyStateData, UpdateLessonStudyStateErrors, UpdateLessonStudyStateResponses, UpdateMyProfileData, UpdateMyProfileErrors, UpdateMyProfileResponses, VerifyCertificateData, VerifyCertificateErrors, VerifyCertificateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -52,141 +52,17 @@ export const getReadiness = <ThrowOnError extends boolean = false>(options?: Opt
 });
 
 /**
- * Get CSRF token
- *
- * Initialize CSRF token cookie for browser clients
- */
-export const getCsrfToken = <ThrowOnError extends boolean = false>(options?: Options<GetCsrfTokenData, ThrowOnError>): RequestResult<GetCsrfTokenResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetCsrfTokenResponses, unknown, ThrowOnError>({
-    responseType: 'json',
-    url: '/api/v1/auth/csrf',
-    ...options
-});
-
-/**
- * Register new student user
- *
- * Register a new user with phone and password (role is always STUDENT)
- */
-export const register = <ThrowOnError extends boolean = false>(options: Options<RegisterData, ThrowOnError>): RequestResult<RegisterResponses, RegisterErrors, ThrowOnError> => (options.client ?? client).post<RegisterResponses, RegisterErrors, ThrowOnError>({
-    responseType: 'json',
-    url: '/api/v1/auth/register',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Login user with password
- *
- * Login with phone and password
- */
-export const login = <ThrowOnError extends boolean = false>(options: Options<LoginData, ThrowOnError>): RequestResult<LoginResponses, LoginErrors, ThrowOnError> => (options.client ?? client).post<LoginResponses, LoginErrors, ThrowOnError>({
-    responseType: 'json',
-    url: '/api/v1/auth/login',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Request Telegram OTP
- *
- * Send a 6-digit OTP via @tindy_auth_bot if Telegram is linked, or return a deep-link to link Telegram and receive OTP
- */
-export const requestTelegramOtp = <ThrowOnError extends boolean = false>(options: Options<RequestTelegramOtpData, ThrowOnError>): RequestResult<RequestTelegramOtpResponses, RequestTelegramOtpErrors, ThrowOnError> => (options.client ?? client).post<RequestTelegramOtpResponses, RequestTelegramOtpErrors, ThrowOnError>({
-    responseType: 'json',
-    url: '/api/v1/auth/otp/request',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Verify Telegram OTP
- *
- * Verify 6-digit Telegram OTP code and issue access/refresh tokens
- */
-export const verifyTelegramOtp = <ThrowOnError extends boolean = false>(options: Options<VerifyTelegramOtpData, ThrowOnError>): RequestResult<VerifyTelegramOtpResponses, VerifyTelegramOtpErrors, ThrowOnError> => (options.client ?? client).post<VerifyTelegramOtpResponses, VerifyTelegramOtpErrors, ThrowOnError>({
-    responseType: 'json',
-    url: '/api/v1/auth/otp/verify',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Telegram Bot webhook
- *
- * Webhook endpoint receiving updates from Telegram Bot API
- */
-export const telegramWebhook = <ThrowOnError extends boolean = false>(options: Options<TelegramWebhookData, ThrowOnError>): RequestResult<TelegramWebhookResponses, TelegramWebhookErrors, ThrowOnError> => (options.client ?? client).post<TelegramWebhookResponses, TelegramWebhookErrors, ThrowOnError>({
-    responseType: 'json',
-    url: '/api/v1/auth/telegram/webhook',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Refresh access token
- *
- * Rotate refresh token and issue a fresh access token (requires CSRF header when cookie-authenticated)
- */
-export const refreshToken = <ThrowOnError extends boolean = false>(options: Options<RefreshTokenData, ThrowOnError>): RequestResult<RefreshTokenResponses, RefreshTokenErrors, ThrowOnError> => (options.client ?? client).post<RefreshTokenResponses, RefreshTokenErrors, ThrowOnError>({
-    responseType: 'json',
-    url: '/api/v1/auth/refresh',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Logout current session
- *
- * Logout current session and revoke refresh token
- */
-export const logout = <ThrowOnError extends boolean = false>(options: Options<LogoutData, ThrowOnError>): RequestResult<LogoutResponses, LogoutErrors, ThrowOnError> => (options.client ?? client).post<LogoutResponses, LogoutErrors, ThrowOnError>({
-    responseType: 'json',
-    url: '/api/v1/auth/logout',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Logout all sessions
- *
- * Revoke all sessions and refresh tokens for authenticated user
- */
-export const logoutAll = <ThrowOnError extends boolean = false>(options?: Options<LogoutAllData, ThrowOnError>): RequestResult<LogoutAllResponses, LogoutAllErrors, ThrowOnError> => (options?.client ?? client).post<LogoutAllResponses, LogoutAllErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/auth/logout-all',
-    ...options
-});
-
-/**
  * Get current user profile
  *
  * Get current authenticated user profile
  */
 export const getMe = <ThrowOnError extends boolean = false>(options?: Options<GetMeData, ThrowOnError>): RequestResult<GetMeResponses, GetMeErrors, ThrowOnError> => (options?.client ?? client).get<GetMeResponses, GetMeErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/auth/me',
     ...options
 });
@@ -194,11 +70,15 @@ export const getMe = <ThrowOnError extends boolean = false>(options?: Options<Ge
 /**
  * Update current user profile
  *
- * Update fullName, bio, or upload avatar image (JSON or multipart/form-data)
+ * Update fullName, bio, phone or upload avatar image (JSON or multipart/form-data)
  */
 export const updateMyProfile = <ThrowOnError extends boolean = false>(options: Options<UpdateMyProfileData, ThrowOnError>): RequestResult<UpdateMyProfileResponses, UpdateMyProfileErrors, ThrowOnError> => (options.client ?? client).patch<UpdateMyProfileResponses, UpdateMyProfileErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/auth/me',
     ...options,
     headers: {
@@ -210,11 +90,15 @@ export const updateMyProfile = <ThrowOnError extends boolean = false>(options: O
 /**
  * List active sessions
  *
- * List active non-revoked sessions for current user
+ * List active sessions for current user
  */
 export const listMySessions = <ThrowOnError extends boolean = false>(options?: Options<ListMySessionsData, ThrowOnError>): RequestResult<ListMySessionsResponses, ListMySessionsErrors, ThrowOnError> => (options?.client ?? client).get<ListMySessionsResponses, ListMySessionsErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/auth/sessions',
     ...options
 });
@@ -226,7 +110,11 @@ export const listMySessions = <ThrowOnError extends boolean = false>(options?: O
  */
 export const revokeMySession = <ThrowOnError extends boolean = false>(options: Options<RevokeMySessionData, ThrowOnError>): RequestResult<RevokeMySessionResponses, RevokeMySessionErrors, ThrowOnError> => (options.client ?? client).delete<RevokeMySessionResponses, RevokeMySessionErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/auth/sessions/{id}',
     ...options
 });
@@ -254,66 +142,6 @@ export const getSiteSettings = <ThrowOnError extends boolean = false>(options?: 
 });
 
 /**
- * Update site settings
- *
- * Update brand, contact info, or commission settings (SUPER_ADMIN only)
- */
-export const updateSiteSettings = <ThrowOnError extends boolean = false>(options: Options<UpdateSiteSettingsData, ThrowOnError>): RequestResult<UpdateSiteSettingsResponses, UpdateSiteSettingsErrors, ThrowOnError> => (options.client ?? client).patch<UpdateSiteSettingsResponses, UpdateSiteSettingsErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/landing/settings',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * List all landing sections
- *
- * List all landing sections including hidden ones (SUPER_ADMIN only)
- */
-export const listLandingSections = <ThrowOnError extends boolean = false>(options?: Options<ListLandingSectionsData, ThrowOnError>): RequestResult<ListLandingSectionsResponses, ListLandingSectionsErrors, ThrowOnError> => (options?.client ?? client).get<ListLandingSectionsResponses, ListLandingSectionsErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/landing/sections',
-    ...options
-});
-
-/**
- * Reorder landing sections
- *
- * Sort landing page sections by index and toggle visibility (SUPER_ADMIN only)
- */
-export const reorderLandingSections = <ThrowOnError extends boolean = false>(options: Options<ReorderLandingSectionsData, ThrowOnError>): RequestResult<ReorderLandingSectionsResponses, ReorderLandingSectionsErrors, ThrowOnError> => (options.client ?? client).put<ReorderLandingSectionsResponses, ReorderLandingSectionsErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/landing/sections/reorder',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Update landing section
- *
- * Update a single landing section (SUPER_ADMIN only)
- */
-export const updateLandingSection = <ThrowOnError extends boolean = false>(options: Options<UpdateLandingSectionData, ThrowOnError>): RequestResult<UpdateLandingSectionResponses, UpdateLandingSectionErrors, ThrowOnError> => (options.client ?? client).patch<UpdateLandingSectionResponses, UpdateLandingSectionErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/landing/sections/{id}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
  * List published courses
  *
  * Public catalog of published courses ordered by sortIndex with pagination and search
@@ -325,59 +153,19 @@ export const listCourses = <ThrowOnError extends boolean = false>(options?: Opti
 });
 
 /**
- * Create course
- *
- * Create a new course (JSON or multipart/form-data with thumbnail)
- */
-export const createCourse = <ThrowOnError extends boolean = false>(options: Options<CreateCourseData, ThrowOnError>): RequestResult<CreateCourseResponses, CreateCourseErrors, ThrowOnError> => (options.client ?? client).post<CreateCourseResponses, CreateCourseErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
  * List my enrolled courses
  *
  * Get all courses where current student has lifetime access (including soft-deleted courses)
  */
 export const listMyEnrolledCourses = <ThrowOnError extends boolean = false>(options?: Options<ListMyEnrolledCoursesData, ThrowOnError>): RequestResult<ListMyEnrolledCoursesResponses, ListMyEnrolledCoursesErrors, ThrowOnError> => (options?.client ?? client).get<ListMyEnrolledCoursesResponses, ListMyEnrolledCoursesErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/courses/my',
     ...options
-});
-
-/**
- * List courses for management
- *
- * Teachers see only their own courses; Admins/SuperAdmins see all courses
- */
-export const listManagedCourses = <ThrowOnError extends boolean = false>(options?: Options<ListManagedCoursesData, ThrowOnError>): RequestResult<ListManagedCoursesResponses, ListManagedCoursesErrors, ThrowOnError> => (options?.client ?? client).get<ListManagedCoursesResponses, ListManagedCoursesErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/manage',
-    ...options
-});
-
-/**
- * Reorder courses on landing/catalog
- *
- * Update course sortIndex and isFeatured flags (SUPER_ADMIN only)
- */
-export const reorderCourses = <ThrowOnError extends boolean = false>(options: Options<ReorderCoursesData, ThrowOnError>): RequestResult<ReorderCoursesResponses, ReorderCoursesErrors, ThrowOnError> => (options.client ?? client).put<ReorderCoursesResponses, ReorderCoursesErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/reorder',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
 });
 
 /**
@@ -388,138 +176,6 @@ export const reorderCourses = <ThrowOnError extends boolean = false>(options: Op
 export const getCourseBySlug = <ThrowOnError extends boolean = false>(options: Options<GetCourseBySlugData, ThrowOnError>): RequestResult<GetCourseBySlugResponses, GetCourseBySlugErrors, ThrowOnError> => (options.client ?? client).get<GetCourseBySlugResponses, GetCourseBySlugErrors, ThrowOnError>({
     responseType: 'json',
     url: '/api/v1/courses/{slug}',
-    ...options
-});
-
-/**
- * Delete course
- *
- * Soft-deletes course for teachers (preserving student lifetime access); Admin/SuperAdmin can pass permanent=true
- */
-export const deleteCourse = <ThrowOnError extends boolean = false>(options: Options<DeleteCourseData, ThrowOnError>): RequestResult<DeleteCourseResponses, DeleteCourseErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCourseResponses, DeleteCourseErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/{id}',
-    ...options
-});
-
-/**
- * Update course
- *
- * Update course details (ownership enforced for teachers; sortIndex/isFeatured restricted to SUPER_ADMIN)
- */
-export const updateCourse = <ThrowOnError extends boolean = false>(options: Options<UpdateCourseData, ThrowOnError>): RequestResult<UpdateCourseResponses, UpdateCourseErrors, ThrowOnError> => (options.client ?? client).patch<UpdateCourseResponses, UpdateCourseErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/{id}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Ban course
- *
- * Ban a course with a required banReason (ADMIN/SUPER_ADMIN only)
- */
-export const banCourse = <ThrowOnError extends boolean = false>(options: Options<BanCourseData, ThrowOnError>): RequestResult<BanCourseResponses, BanCourseErrors, ThrowOnError> => (options.client ?? client).post<BanCourseResponses, BanCourseErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/{id}/ban',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Unban course
- *
- * Unban a course and clear banReason (ADMIN/SUPER_ADMIN only)
- */
-export const unbanCourse = <ThrowOnError extends boolean = false>(options: Options<UnbanCourseData, ThrowOnError>): RequestResult<UnbanCourseResponses, UnbanCourseErrors, ThrowOnError> => (options.client ?? client).post<UnbanCourseResponses, UnbanCourseErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/{id}/unban',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Create course section
- *
- * Create a section/module inside a course
- */
-export const createCourseSection = <ThrowOnError extends boolean = false>(options: Options<CreateCourseSectionData, ThrowOnError>): RequestResult<CreateCourseSectionResponses, CreateCourseSectionErrors, ThrowOnError> => (options.client ?? client).post<CreateCourseSectionResponses, CreateCourseSectionErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/{courseId}/sections',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Reorder course sections
- *
- * Update sortIndex for sections in a course
- */
-export const reorderCourseSections = <ThrowOnError extends boolean = false>(options: Options<ReorderCourseSectionsData, ThrowOnError>): RequestResult<ReorderCourseSectionsResponses, ReorderCourseSectionsErrors, ThrowOnError> => (options.client ?? client).put<ReorderCourseSectionsResponses, ReorderCourseSectionsErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/{courseId}/sections/reorder',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Delete course section
- *
- * Delete a course section (lessons remain as standalone lessons)
- */
-export const deleteCourseSection = <ThrowOnError extends boolean = false>(options: Options<DeleteCourseSectionData, ThrowOnError>): RequestResult<DeleteCourseSectionResponses, DeleteCourseSectionErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCourseSectionResponses, DeleteCourseSectionErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/{courseId}/sections/{sectionId}',
-    ...options
-});
-
-/**
- * Update course section
- *
- * Update section title or sortIndex
- */
-export const updateCourseSection = <ThrowOnError extends boolean = false>(options: Options<UpdateCourseSectionData, ThrowOnError>): RequestResult<UpdateCourseSectionResponses, UpdateCourseSectionErrors, ThrowOnError> => (options.client ?? client).patch<UpdateCourseSectionResponses, UpdateCourseSectionErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/{courseId}/sections/{sectionId}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Delete lesson
- *
- * Delete lesson and remove attached files from storage
- */
-export const deleteLesson = <ThrowOnError extends boolean = false>(options: Options<DeleteLessonData, ThrowOnError>): RequestResult<DeleteLessonResponses, DeleteLessonErrors, ThrowOnError> => (options.client ?? client).delete<DeleteLessonResponses, DeleteLessonErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/lessons/{id}',
     ...options
 });
 
@@ -535,87 +191,11 @@ export const getLessonById = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
- * Update lesson
- *
- * Update lesson properties, rich text HTML, YouTube URL, or file attachments
- */
-export const updateLesson = <ThrowOnError extends boolean = false>(options: Options<UpdateLessonData, ThrowOnError>): RequestResult<UpdateLessonResponses, UpdateLessonErrors, ThrowOnError> => (options.client ?? client).patch<UpdateLessonResponses, UpdateLessonErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/lessons/{id}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
  * Download or preview lesson attachment
  *
  * Stream a lesson attachment file after verifying course access or free preview
  */
 export const downloadLessonAttachment = <ThrowOnError extends boolean = false>(options: Options<DownloadLessonAttachmentData, ThrowOnError>): RequestResult<unknown, DownloadLessonAttachmentErrors, ThrowOnError> => (options.client ?? client).get<unknown, DownloadLessonAttachmentErrors, ThrowOnError>({ url: '/api/v1/lessons/{id}/attachments/{attachmentId}/download', ...options });
-
-/**
- * Create lesson
- *
- * Create a video, text, or quiz lesson inside a course (JSON or multipart/form-data with attachments)
- */
-export const createLesson = <ThrowOnError extends boolean = false>(options: Options<CreateLessonData, ThrowOnError>): RequestResult<CreateLessonResponses, CreateLessonErrors, ThrowOnError> => (options.client ?? client).post<CreateLessonResponses, CreateLessonErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/{courseId}/lessons',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Reorder course lessons
- *
- * Sort lessons by index and optionally move between sections
- */
-export const reorderLessons = <ThrowOnError extends boolean = false>(options: Options<ReorderLessonsData, ThrowOnError>): RequestResult<ReorderLessonsResponses, ReorderLessonsErrors, ThrowOnError> => (options.client ?? client).put<ReorderLessonsResponses, ReorderLessonsErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/courses/{courseId}/lessons/reorder',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Create or update Editor.js quiz for a lesson
- *
- * Save Editor.js quiz blocks, passingScore, maxAttempts (null for unlimited), and allowRetake
- */
-export const upsertLessonQuiz = <ThrowOnError extends boolean = false>(options: Options<UpsertLessonQuizData, ThrowOnError>): RequestResult<UpsertLessonQuizResponses, UpsertLessonQuizErrors, ThrowOnError> => (options.client ?? client).put<UpsertLessonQuizResponses, UpsertLessonQuizErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/lessons/{lessonId}/quiz',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Get full Editor.js quiz for management
- *
- * Includes correctOptionIds for course owner or admin
- */
-export const getQuizForManagement = <ThrowOnError extends boolean = false>(options: Options<GetQuizForManagementData, ThrowOnError>): RequestResult<GetQuizForManagementResponses, GetQuizForManagementErrors, ThrowOnError> => (options.client ?? client).get<GetQuizForManagementResponses, GetQuizForManagementErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/lessons/{lessonId}/quiz/manage',
-    ...options
-});
 
 /**
  * Submit quiz attempt
@@ -624,7 +204,11 @@ export const getQuizForManagement = <ThrowOnError extends boolean = false>(optio
  */
 export const submitQuizAttempt = <ThrowOnError extends boolean = false>(options: Options<SubmitQuizAttemptData, ThrowOnError>): RequestResult<SubmitQuizAttemptResponses, SubmitQuizAttemptErrors, ThrowOnError> => (options.client ?? client).post<SubmitQuizAttemptResponses, SubmitQuizAttemptErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/lessons/{lessonId}/quiz/attempts',
     ...options,
     headers: {
@@ -640,37 +224,13 @@ export const submitQuizAttempt = <ThrowOnError extends boolean = false>(options:
  */
 export const listMyQuizAttempts = <ThrowOnError extends boolean = false>(options: Options<ListMyQuizAttemptsData, ThrowOnError>): RequestResult<ListMyQuizAttemptsResponses, ListMyQuizAttemptsErrors, ThrowOnError> => (options.client ?? client).get<ListMyQuizAttemptsResponses, ListMyQuizAttemptsErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/lessons/{lessonId}/quiz/attempts/my',
     ...options
-});
-
-/**
- * List student quiz results
- *
- * List student quiz attempts for teacher/admin (student phone numbers are strictly hidden from teachers)
- */
-export const listQuizResults = <ThrowOnError extends boolean = false>(options: Options<ListQuizResultsData, ThrowOnError>): RequestResult<ListQuizResultsResponses, ListQuizResultsErrors, ThrowOnError> => (options.client ?? client).get<ListQuizResultsResponses, ListQuizResultsErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/lessons/{lessonId}/quiz/results',
-    ...options
-});
-
-/**
- * Grant extra quiz attempts to student
- *
- * Allow a student additional retake attempts for a quiz
- */
-export const grantQuizExtraAttempts = <ThrowOnError extends boolean = false>(options: Options<GrantQuizExtraAttemptsData, ThrowOnError>): RequestResult<GrantQuizExtraAttemptsResponses, GrantQuizExtraAttemptsErrors, ThrowOnError> => (options.client ?? client).post<GrantQuizExtraAttemptsResponses, GrantQuizExtraAttemptsErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/lessons/{lessonId}/quiz/extra-attempts',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
 });
 
 /**
@@ -680,7 +240,11 @@ export const grantQuizExtraAttempts = <ThrowOnError extends boolean = false>(opt
  */
 export const completeLesson = <ThrowOnError extends boolean = false>(options: Options<CompleteLessonData, ThrowOnError>): RequestResult<CompleteLessonResponses, CompleteLessonErrors, ThrowOnError> => (options.client ?? client).post<CompleteLessonResponses, CompleteLessonErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/progress/lessons/{lessonId}/complete',
     ...options
 });
@@ -692,9 +256,33 @@ export const completeLesson = <ThrowOnError extends boolean = false>(options: Op
  */
 export const uncompleteLesson = <ThrowOnError extends boolean = false>(options: Options<UncompleteLessonData, ThrowOnError>): RequestResult<UncompleteLessonResponses, UncompleteLessonErrors, ThrowOnError> => (options.client ?? client).post<UncompleteLessonResponses, UncompleteLessonErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/progress/lessons/{lessonId}/uncomplete',
     ...options
+});
+
+/**
+ * Update lesson watched position
+ *
+ * Save video playback position in seconds for a lesson
+ */
+export const updateLessonStudyState = <ThrowOnError extends boolean = false>(options: Options<UpdateLessonStudyStateData, ThrowOnError>): RequestResult<UpdateLessonStudyStateResponses, UpdateLessonStudyStateErrors, ThrowOnError> => (options.client ?? client).patch<UpdateLessonStudyStateResponses, UpdateLessonStudyStateErrors, ThrowOnError>({
+    responseType: 'json',
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/progress/lessons/{lessonId}/state',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**
@@ -704,7 +292,11 @@ export const uncompleteLesson = <ThrowOnError extends boolean = false>(options: 
  */
 export const getCourseProgress = <ThrowOnError extends boolean = false>(options: Options<GetCourseProgressData, ThrowOnError>): RequestResult<GetCourseProgressResponses, GetCourseProgressErrors, ThrowOnError> => (options.client ?? client).get<GetCourseProgressResponses, GetCourseProgressErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/progress/courses/{courseId}',
     ...options
 });
@@ -716,7 +308,11 @@ export const getCourseProgress = <ThrowOnError extends boolean = false>(options:
  */
 export const getMyLearningOverview = <ThrowOnError extends boolean = false>(options?: Options<GetMyLearningOverviewData, ThrowOnError>): RequestResult<GetMyLearningOverviewResponses, GetMyLearningOverviewErrors, ThrowOnError> => (options?.client ?? client).get<GetMyLearningOverviewResponses, GetMyLearningOverviewErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/progress/overview',
     ...options
 });
@@ -728,7 +324,11 @@ export const getMyLearningOverview = <ThrowOnError extends boolean = false>(opti
  */
 export const issueCertificate = <ThrowOnError extends boolean = false>(options: Options<IssueCertificateData, ThrowOnError>): RequestResult<IssueCertificateResponses, IssueCertificateErrors, ThrowOnError> => (options.client ?? client).post<IssueCertificateResponses, IssueCertificateErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/certificates/courses/{courseId}/issue',
     ...options,
     headers: {
@@ -744,7 +344,11 @@ export const issueCertificate = <ThrowOnError extends boolean = false>(options: 
  */
 export const listMyCertificates = <ThrowOnError extends boolean = false>(options?: Options<ListMyCertificatesData, ThrowOnError>): RequestResult<ListMyCertificatesResponses, ListMyCertificatesErrors, ThrowOnError> => (options?.client ?? client).get<ListMyCertificatesResponses, ListMyCertificatesErrors, ThrowOnError>({
     responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
     url: '/api/v1/certificates/my',
     ...options
 });
@@ -758,196 +362,4 @@ export const verifyCertificate = <ThrowOnError extends boolean = false>(options:
     responseType: 'json',
     url: '/api/v1/certificates/verify/{code}',
     ...options
-});
-
-/**
- * List enrollments
- *
- * List student course enrollments (ADMIN/SUPER_ADMIN only)
- */
-export const listEnrollments = <ThrowOnError extends boolean = false>(options?: Options<ListEnrollmentsData, ThrowOnError>): RequestResult<ListEnrollmentsResponses, ListEnrollmentsErrors, ThrowOnError> => (options?.client ?? client).get<ListEnrollmentsResponses, ListEnrollmentsErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/enrollments',
-    ...options
-});
-
-/**
- * Grant lifetime course access to student
- *
- * Strictly ADMIN/SUPER_ADMIN only. Grants lifetime enrollment and credits teacher balance ledger.
- */
-export const grantCourseAccess = <ThrowOnError extends boolean = false>(options: Options<GrantCourseAccessData, ThrowOnError>): RequestResult<GrantCourseAccessResponses, GrantCourseAccessErrors, ThrowOnError> => (options.client ?? client).post<GrantCourseAccessResponses, GrantCourseAccessErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/enrollments',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * List users
- *
- * List and filter platform users (ADMIN/SUPER_ADMIN only)
- */
-export const adminListUsers = <ThrowOnError extends boolean = false>(options?: Options<AdminListUsersData, ThrowOnError>): RequestResult<AdminListUsersResponses, AdminListUsersErrors, ThrowOnError> => (options?.client ?? client).get<AdminListUsersResponses, AdminListUsersErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/admin/users',
-    ...options
-});
-
-/**
- * Update user role
- *
- * Update user role (only SUPER_ADMIN can assign/modify ADMIN or SUPER_ADMIN)
- */
-export const adminUpdateUserRole = <ThrowOnError extends boolean = false>(options: Options<AdminUpdateUserRoleData, ThrowOnError>): RequestResult<AdminUpdateUserRoleResponses, AdminUpdateUserRoleErrors, ThrowOnError> => (options.client ?? client).patch<AdminUpdateUserRoleResponses, AdminUpdateUserRoleErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/admin/users/{id}/role',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Ban user with reason
- *
- * Ban a user with a required banReason and revoke all active sessions
- */
-export const adminBanUser = <ThrowOnError extends boolean = false>(options: Options<AdminBanUserData, ThrowOnError>): RequestResult<AdminBanUserResponses, AdminBanUserErrors, ThrowOnError> => (options.client ?? client).post<AdminBanUserResponses, AdminBanUserErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/admin/users/{id}/ban',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Unban user
- *
- * Lift ban from a user and clear banReason
- */
-export const adminUnbanUser = <ThrowOnError extends boolean = false>(options: Options<AdminUnbanUserData, ThrowOnError>): RequestResult<AdminUnbanUserResponses, AdminUnbanUserErrors, ThrowOnError> => (options.client ?? client).post<AdminUnbanUserResponses, AdminUnbanUserErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/admin/users/{id}/unban',
-    ...options
-});
-
-/**
- * Get teacher earnings & balance analytics
- *
- * Returns balance, per-course revenue, and monthly revenue without exposing student phone numbers
- */
-export const getTeacherDashboard = <ThrowOnError extends boolean = false>(options?: Options<GetTeacherDashboardData, ThrowOnError>): RequestResult<GetTeacherDashboardResponses, GetTeacherDashboardErrors, ThrowOnError> => (options?.client ?? client).get<GetTeacherDashboardResponses, GetTeacherDashboardErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/teacher/dashboard',
-    ...options
-});
-
-/**
- * List teacher balance ledger entries
- *
- * Paginated CREDIT, PAYOUT, and ADJUSTMENT transactions
- */
-export const listTeacherLedger = <ThrowOnError extends boolean = false>(options?: Options<ListTeacherLedgerData, ThrowOnError>): RequestResult<ListTeacherLedgerResponses, ListTeacherLedgerErrors, ThrowOnError> => (options?.client ?? client).get<ListTeacherLedgerResponses, ListTeacherLedgerErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/teacher/ledger',
-    ...options
-});
-
-/**
- * Record teacher payout
- *
- * Deduct payout amount from teacher available balance (ADMIN/SUPER_ADMIN only)
- */
-export const recordTeacherPayout = <ThrowOnError extends boolean = false>(options: Options<RecordTeacherPayoutData, ThrowOnError>): RequestResult<RecordTeacherPayoutResponses, RecordTeacherPayoutErrors, ThrowOnError> => (options.client ?? client).post<RecordTeacherPayoutResponses, RecordTeacherPayoutErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/teacher/payouts',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * List tasks
- *
- * Get paginated list of tasks for authenticated user (supports offset and cursor pagination, search, filters, and multi-field sorting)
- */
-export const listTodos = <ThrowOnError extends boolean = false>(options?: Options<ListTodosData, ThrowOnError>): RequestResult<ListTodosResponses, ListTodosErrors, ThrowOnError> => (options?.client ?? client).get<ListTodosResponses, ListTodosErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/todos',
-    ...options
-});
-
-/**
- * Create task
- *
- * Create a new task with optional file attachments (JSON or multipart/form-data)
- */
-export const createTodo = <ThrowOnError extends boolean = false>(options: Options<CreateTodoData, ThrowOnError>): RequestResult<CreateTodoResponses, CreateTodoErrors, ThrowOnError> => (options.client ?? client).post<CreateTodoResponses, CreateTodoErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/todos',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
-});
-
-/**
- * Delete task
- *
- * Delete task and remove attached files from storage
- */
-export const deleteTodo = <ThrowOnError extends boolean = false>(options: Options<DeleteTodoData, ThrowOnError>): RequestResult<DeleteTodoResponses, DeleteTodoErrors, ThrowOnError> => (options.client ?? client).delete<DeleteTodoResponses, DeleteTodoErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/todos/{id}',
-    ...options
-});
-
-/**
- * Get task by ID
- *
- * Get single task by ID for authenticated user
- */
-export const getTodoById = <ThrowOnError extends boolean = false>(options: Options<GetTodoByIdData, ThrowOnError>): RequestResult<GetTodoByIdResponses, GetTodoByIdErrors, ThrowOnError> => (options.client ?? client).get<GetTodoByIdResponses, GetTodoByIdErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/todos/{id}',
-    ...options
-});
-
-/**
- * Update task
- *
- * Update task details and file attachments
- */
-export const updateTodo = <ThrowOnError extends boolean = false>(options: Options<UpdateTodoData, ThrowOnError>): RequestResult<UpdateTodoResponses, UpdateTodoErrors, ThrowOnError> => (options.client ?? client).patch<UpdateTodoResponses, UpdateTodoErrors, ThrowOnError>({
-    responseType: 'json',
-    security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/api/v1/todos/{id}',
-    ...options,
-    headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
-    }
 });

@@ -1,66 +1,31 @@
 import { useState } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Award, Sparkles } from "lucide-react"
-import { toast } from "sonner"
-import { z } from "zod"
 
-import { FormInput, FormModal } from "@/components"
+import { IssueCertificateModal } from "@/components/shared/issue-certificate-modal"
+import { Seo } from "@/components/shared/seo"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CertificateCard } from "@/features/certificates/components/certificate-card"
 import {
   getMyLearningOverviewOptions,
-  getMyLearningOverviewQueryKey,
-  issueCertificateMutation,
   listMyCertificatesOptions,
-  listMyCertificatesQueryKey,
 } from "@/lib/api/generated/@tanstack/react-query.gen"
-import { normalizeApiError } from "@/lib/api-client"
-import { useAuthStore } from "@/stores/auth-store"
 
 export const Route = createFileRoute("/_authenticated/account/certificates")({
   component: CertificatesPage,
 })
 
-const issueCertificateFormSchema = z.object({
-  studentFullName: z
-    .string()
-    .trim()
-    .min(2, "Укажите имя и фамилию (минимум 2 символа)")
-    .max(120, "Имя слишком длинное"),
-})
-
-type IssueCertificateFormValues = z.infer<typeof issueCertificateFormSchema>
-
 function CertificatesPage() {
-  const user = useAuthStore((s) => s.user)
-  const queryClient = useQueryClient()
-
   const [selectedCourse, setSelectedCourse] = useState<{
     id: string
     title: string
+    slug: string
   } | null>(null)
 
   const certsQuery = useQuery(listMyCertificatesOptions())
   const overviewQuery = useQuery(getMyLearningOverviewOptions())
-
-  const issueMutation = useMutation({
-    ...issueCertificateMutation(),
-    onSuccess: () => {
-      toast.success("Сертификат успешно выпущен!")
-      setSelectedCourse(null)
-      void queryClient.invalidateQueries({
-        queryKey: listMyCertificatesQueryKey(),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: getMyLearningOverviewQueryKey(),
-      })
-    },
-    onError: (err) => {
-      toast.error(normalizeApiError(err).message)
-    },
-  })
 
   const certificates = certsQuery.data?.data ?? []
   const courses = overviewQuery.data?.data.courses ?? []
@@ -72,6 +37,7 @@ function CertificatesPage() {
 
   return (
     <div className="space-y-8">
+      <Seo title="Мои сертификаты" noIndex />
       <header>
         <h1 className="font-display text-display-lg font-medium">
           Сертификаты
@@ -92,7 +58,7 @@ function CertificatesPage() {
             {eligibleCourses.map((course) => (
               <div
                 key={course.id}
-                className="flex flex-col justify-between gap-4 rounded-3xl border border-brand/30 bg-brand-soft/50 p-5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-brand/30 bg-brand-soft/50 p-4 sm:flex-row sm:items-center sm:rounded-3xl sm:p-5"
               >
                 <div className="flex items-start gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
@@ -101,13 +67,18 @@ function CertificatesPage() {
                   <div>
                     <p className="font-display font-medium">{course.title}</p>
                     <p className="text-sm text-muted-foreground">
-                      Прогресс 100% — можно выпустить сертификат
+                      Прогресс 100%, можешь выпустить сертификат
                     </p>
                   </div>
                 </div>
                 <Button
+                  className="w-full shrink-0 sm:w-auto"
                   onClick={() =>
-                    setSelectedCourse({ id: course.id, title: course.title })
+                    setSelectedCourse({
+                      id: course.id,
+                      title: course.title,
+                      slug: course.slug,
+                    })
                   }
                 >
                   <Award />
@@ -151,33 +122,12 @@ function CertificatesPage() {
         )}
       </section>
 
-      <FormModal<IssueCertificateFormValues>
-        open={Boolean(selectedCourse)}
+      <IssueCertificateModal
+        course={selectedCourse}
         onOpenChange={(open) => {
           if (!open) setSelectedCourse(null)
         }}
-        title="Выпуск сертификата"
-        description={`Проверь имя и фамилию — они будут указаны в сертификате по курсу «${selectedCourse?.title ?? ""}».`}
-        okText="Выпустить сертификат"
-        size="md"
-        schema={issueCertificateFormSchema}
-        initialValues={{ studentFullName: user?.fullName ?? "" }}
-        confirmLoading={issueMutation.isPending}
-        onFinish={async (values) => {
-          if (!selectedCourse) return false
-          await issueMutation.mutateAsync({
-            path: { courseId: selectedCourse.id },
-            body: { studentFullName: values.studentFullName },
-          })
-          return true
-        }}
-      >
-        <FormInput<IssueCertificateFormValues>
-          name="studentFullName"
-          label="Имя и фамилия"
-          placeholder="Например: Дильшод Рахимов"
-        />
-      </FormModal>
+      />
     </div>
   )
 }

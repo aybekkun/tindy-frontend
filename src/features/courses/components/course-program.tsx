@@ -1,13 +1,6 @@
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
-import {
-  Check,
-  ClipboardCheck,
-  FileText,
-  Lock,
-  Paperclip,
-  Play,
-} from "lucide-react"
+import { Check, Lock, Play } from "lucide-react"
 
 import {
   Accordion,
@@ -78,10 +71,10 @@ export function CourseProgram({
             <AccordionItem
               key={section.id}
               value={section.id}
-              className="overflow-hidden rounded-2xl border border-border bg-card"
+              className="overflow-hidden rounded-2xl border border-border bg-card shadow-card"
             >
-              <AccordionTrigger className="min-w-0 items-center px-5 py-4 hover:no-underline [&>svg]:shrink-0">
-                <span className="flex min-w-0 flex-1 items-center gap-4">
+              <AccordionTrigger className="min-w-0 items-center px-4 py-3.5 hover:no-underline sm:px-5 sm:py-4 [&>svg]:shrink-0">
+                <span className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
                   <span
                     className={cn(
                       "flex size-8 shrink-0 items-center justify-center rounded-full font-mono text-xs",
@@ -97,7 +90,7 @@ export function CourseProgram({
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-foreground">
+                    <span className="line-clamp-2 block text-left font-medium text-foreground sm:truncate">
                       {section.title}
                     </span>
                     <span className="mt-0.5 block text-sm font-normal text-muted-foreground">
@@ -155,20 +148,6 @@ function LessonRow({
 }) {
   const isNext = !lesson.isLocked && lesson.id === nextLessonId
 
-  const TypeIcon =
-    lesson.type === "QUIZ" || lesson.hasQuiz
-      ? ClipboardCheck
-      : lesson.type === "TEXT"
-        ? FileText
-        : Play
-
-  const typeLabel =
-    lesson.type === "QUIZ" || lesson.hasQuiz
-      ? "Тест"
-      : lesson.type === "TEXT"
-        ? "Текст"
-        : "Видео"
-
   const inner = (
     <>
       {isNext && (
@@ -197,7 +176,7 @@ function LessonRow({
       <div className="min-w-0 flex-1">
         <p
           className={cn(
-            "truncate text-[15px]",
+            "line-clamp-2 text-sm sm:truncate sm:text-[15px]",
             lesson.isLocked || lesson.isCompleted
               ? "text-muted-foreground"
               : "font-medium text-foreground"
@@ -205,20 +184,6 @@ function LessonRow({
         >
           {lesson.title}
         </p>
-        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <TypeIcon className="size-3" />
-            {typeLabel}
-          </span>
-          {lesson.durationMinutes ? (
-            <span>· {lesson.durationMinutes} мин</span>
-          ) : null}
-          {lesson.attachmentsCount > 0 ? (
-            <span className="inline-flex items-center gap-1">
-              · <Paperclip className="size-3" /> {lesson.attachmentsCount}
-            </span>
-          ) : null}
-        </div>
       </div>
 
       {lesson.isFreePreview && lesson.isLocked === false && (
@@ -237,7 +202,7 @@ function LessonRow({
   )
 
   const rowClass = cn(
-    "relative flex items-center gap-4 px-5 py-3.5",
+    "relative flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4",
     isNext && "bg-brand-soft/45"
   )
 

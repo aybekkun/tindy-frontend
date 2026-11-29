@@ -1,12 +1,19 @@
-import { useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { cn } from "cn"
 import DOMPurify from "dompurify"
 import {
+  AlertCircle,
+  Check,
   CheckCircle2,
   ClipboardCheck,
+  Clock,
+  Copy,
   History,
+  Play,
   RotateCcw,
+  Timer,
+  Trophy,
   XCircle,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -14,10 +21,11 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   getCourseBySlugQueryKey,
-  getLessonByIdQueryKey,
   getMyLearningOverviewQueryKey,
+  listCoursesQueryKey,
   listMyEnrolledCoursesQueryKey,
   listMyQuizAttemptsOptions,
   listMyQuizAttemptsQueryKey,
@@ -30,12 +38,18 @@ import type {
   LessonQuizStudentDto,
   QuizAttemptDto,
 } from "@/types/api"
-import { ATTEMPT_FORMS, formatDate, pluralize } from "@/utils/format"
+import {
+  ATTEMPT_FORMS,
+  formatDate,
+  formatDurationClock,
+  pluralize,
+} from "@/utils/format"
 
 interface EditorJsQuizPlayerProps {
   lessonId: string
   courseSlug: string
   quiz: LessonQuizStudentDto
+  onAttemptActiveChange?: (isActive: boolean) => void
 }
 
 interface ParsedQuestionData {
@@ -43,6 +57,51 @@ interface ParsedQuestionData {
   questionType: "single" | "multiple"
   options: EditorJsQuizOption[]
   points: number
+}
+
+interface QuizDraftStorage {
+  answers: Record<string, string[]>
+  startedAt: number | null
+}
+
+function getDraftKey(lessonId: string): string {
+  return `tindy-quiz-draft:${lessonId}`
+}
+
+function readQuizDraft(lessonId: string): QuizDraftStorage {
+  if (typeof window === "undefined") return { answers: {}, startedAt: null }
+  try {
+    const raw = sessionStorage.getItem(getDraftKey(lessonId))
+    if (!raw) return { answers: {}, startedAt: null }
+    const parsed = JSON.parse(raw) as Partial<QuizDraftStorage>
+    return {
+      answers:
+        parsed.answers && typeof parsed.answers === "object"
+          ? parsed.answers
+          : {},
+      startedAt: typeof parsed.startedAt === "number" ? parsed.startedAt : null,
+    }
+  } catch {
+    return { answers: {}, startedAt: null }
+  }
+}
+
+function writeQuizDraft(lessonId: string, draft: QuizDraftStorage) {
+  if (typeof window === "undefined") return
+  try {
+    sessionStorage.setItem(getDraftKey(lessonId), JSON.stringify(draft))
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function clearQuizDraft(lessonId: string) {
+  if (typeof window === "undefined") return
+  try {
+    sessionStorage.removeItem(getDraftKey(lessonId))
+  } catch {
+    // Ignore
+  }
 }
 
 function parseQuestionData(
@@ -70,14 +129,36 @@ export function EditorJsQuizPlayer({
   lessonId,
   courseSlug,
   quiz,
+  onAttemptActiveChange,
 }: EditorJsQuizPlayerProps) {
   const queryClient = useQueryClient()
-  const [answers, setAnswers] = useState<Record<string, string[]>>({})
+  const initialDraft = useMemo(() => readQuizDraft(lessonId), [lessonId])
+  const hasTimeLimit =
+    typeof quiz.timeLimitMinutes === "number" && quiz.timeLimitMinutes > 0
+
+  const [answers, setAnswers] = useState<Record<string, string[]>>(
+    () => initialDraft.answers
+  )
+  const [startedAt, setStartedAt] = useState<number | null>(
+    () => initialDraft.startedAt
+  )
   const [latestSubmitted, setLatestSubmitted] = useState<QuizAttemptDto | null>(
     null
   )
-  const [showAttemptForm, setShowAttemptForm] = useState(!quiz.latestAttempt)
+  const [showAttemptForm, setShowAttemptForm] = useState(
+    () => !quiz.latestAttempt
+  )
   const [showHistory, setShowHistory] = useState(false)
+  const [unansweredIds, setUnansweredIds] = useState<string[]>([])
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null)
+  const warnedOneMinuteRef = useRef(false)
+  const autoSubmittedRef = useRef(false)
+  const answersRef = useRef(answers)
+  const questionRefs = useRef<Map<string, HTMLDivElement>>(new Map())
+
+  useEffect(() => {
+    answersRef.current = answers
+  }, [answers])
 
   const attemptsQuery = useQuery({
     ...listMyQuizAttemptsOptions({ path: { lessonId } }),
@@ -91,16 +172,66 @@ export function EditorJsQuizPlayer({
   const remainingAttempts = latestSubmitted
     ? latestSubmitted.remainingAttempts
     : quiz.remainingAttempts
-  const isPassed = latestSubmitted?.passed || quiz.isPassed
+  const isPassed = Boolean(latestSubmitted?.passed || quiz.isPassed)
+  const bestScore =
+    latestSubmitted !== null
+      ? Math.max(quiz.bestScore ?? 0, latestSubmitted.scorePercent)
+      : quiz.bestScore
 
   const canRetake =
     (!isPassed || quiz.allowRetake) &&
     (remainingAttempts === null || remainingAttempts > 0)
 
-  const questionBlocks = useMemo(
-    () => quiz.editorJsData.blocks.filter((b) => b.type === "quizQuestion"),
-    [quiz.editorJsData.blocks]
+  const questionEntries = useMemo(() => {
+    const entries: Array<{ blockId: string; data: ParsedQuestionData }> = []
+    quiz.editorJsData.blocks.forEach((block, index) => {
+      if (block.type !== "quizQuestion") return
+      const parsed = parseQuestionData(block.data)
+      if (!parsed) return
+      entries.push({
+        blockId: block.id || `block-${index + 1}`,
+        data: parsed,
+      })
+    })
+    return entries
+  }, [quiz.editorJsData.blocks])
+
+  const optionsMapByBlockId = useMemo(() => {
+    const map = new Map<string, Map<string, string>>()
+    for (const entry of questionEntries) {
+      map.set(
+        entry.blockId,
+        new Map(entry.data.options.map((o) => [o.id, o.text]))
+      )
+    }
+    return map
+  }, [questionEntries])
+
+  const questionNumberByBlockId = useMemo(() => {
+    return new Map(
+      questionEntries.map((entry, idx) => [entry.blockId, idx + 1])
+    )
+  }, [questionEntries])
+
+  const answeredCount = useMemo(
+    () =>
+      questionEntries.filter(
+        (entry) => (answers[entry.blockId]?.length ?? 0) > 0
+      ).length,
+    [questionEntries, answers]
   )
+
+  const isTimerGateVisible =
+    showAttemptForm && hasTimeLimit && startedAt === null
+
+  useEffect(() => {
+    onAttemptActiveChange?.(showAttemptForm && !isPassed)
+  }, [showAttemptForm, isPassed, onAttemptActiveChange])
+
+  useEffect(() => {
+    if (!showAttemptForm) return
+    writeQuizDraft(lessonId, { answers, startedAt })
+  }, [answers, startedAt, lessonId, showAttemptForm])
 
   const submitMutation = useMutation({
     ...submitQuizAttemptMutation(),
@@ -108,9 +239,13 @@ export function EditorJsQuizPlayer({
       const attempt = response.data
       setLatestSubmitted(attempt)
       setShowAttemptForm(false)
+      setStartedAt(null)
+      setRemainingSeconds(null)
+      setUnansweredIds([])
+      clearQuizDraft(lessonId)
 
       if (attempt.passed) {
-        toast.success(`Тест пройден! Результат: ${attempt.scorePercent}%`)
+        toast.success(`Тест сдан! Результат: ${attempt.scorePercent}%`)
       } else {
         toast.error(
           `Набрано ${attempt.scorePercent}% (нужно ${quiz.passingScore}%)`
@@ -118,7 +253,9 @@ export function EditorJsQuizPlayer({
       }
 
       void queryClient.invalidateQueries({
-        queryKey: getLessonByIdQueryKey({ path: { id: lessonId } }),
+        predicate: (q) =>
+          (q.queryKey[0] as { _id?: string } | undefined)?._id ===
+          "getLessonById",
       })
       void queryClient.invalidateQueries({
         queryKey: getCourseBySlugQueryKey({ path: { slug: courseSlug } }),
@@ -132,14 +269,90 @@ export function EditorJsQuizPlayer({
       void queryClient.invalidateQueries({
         queryKey: listMyEnrolledCoursesQueryKey(),
       })
+      void queryClient.invalidateQueries({
+        queryKey: listCoursesQueryKey(),
+      })
     },
     onError: (err) => {
+      autoSubmittedRef.current = false
       toast.error(normalizeApiError(err).message)
     },
   })
 
+  const submitCurrentAnswers = useCallback(
+    (allowPartial: boolean) => {
+      if (submitMutation.isPending) return
+      const currentAnswers = answersRef.current
+
+      if (!allowPartial) {
+        const missingIds = questionEntries
+          .filter((entry) => (currentAnswers[entry.blockId]?.length ?? 0) === 0)
+          .map((entry) => entry.blockId)
+
+        if (missingIds.length > 0) {
+          setUnansweredIds(missingIds)
+          toast.error("Ответь на все вопросы перед отправкой")
+          const firstMissingEl = questionRefs.current.get(missingIds[0])
+          firstMissingEl?.scrollIntoView({ behavior: "smooth", block: "center" })
+          return
+        }
+      }
+
+      setUnansweredIds([])
+      submitMutation.mutate({
+        path: { lessonId },
+        body: { answers: currentAnswers },
+      })
+    },
+    [lessonId, questionEntries, submitMutation]
+  )
+
+  useEffect(() => {
+    if (!showAttemptForm || !hasTimeLimit || startedAt === null) {
+      return
+    }
+
+    const totalMs = (quiz.timeLimitMinutes ?? 0) * 60_000
+    const endAt = startedAt + totalMs
+
+    const updateTimer = () => {
+      const leftSec = Math.max(0, Math.ceil((endAt - Date.now()) / 1000))
+      setRemainingSeconds(leftSec)
+
+      if (leftSec > 0 && leftSec <= 60 && !warnedOneMinuteRef.current) {
+        warnedOneMinuteRef.current = true
+        toast.warning("Осталась 1 минута — проверь свои ответы!")
+      }
+
+      if (leftSec === 0 && !autoSubmittedRef.current) {
+        autoSubmittedRef.current = true
+        toast.info("Время вышло — отправляю ответы")
+        submitCurrentAnswers(true)
+      }
+    }
+
+    const initId = window.setTimeout(updateTimer, 0)
+    const timerId = window.setInterval(updateTimer, 1000)
+    return () => {
+      window.clearTimeout(initId)
+      window.clearInterval(timerId)
+    }
+  }, [
+    showAttemptForm,
+    hasTimeLimit,
+    startedAt,
+    quiz.timeLimitMinutes,
+    submitCurrentAnswers,
+  ])
+
+  const displayRemainingSeconds =
+    showAttemptForm && hasTimeLimit && startedAt !== null
+      ? remainingSeconds
+      : null
+
   const setSingleAnswer = (blockId: string, optionId: string) => {
     setAnswers((prev) => ({ ...prev, [blockId]: [optionId] }))
+    setUnansweredIds((prev) => prev.filter((id) => id !== blockId))
   }
 
   const toggleMultipleAnswer = (
@@ -154,51 +367,87 @@ export function EditorJsQuizPlayer({
         : current.filter((id) => id !== optionId)
       return { ...prev, [blockId]: next }
     })
+    setUnansweredIds((prev) => prev.filter((id) => id !== blockId))
   }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const unanswered = questionBlocks.filter((b, idx) => {
-      const id = b.id || `block-${idx + 1}`
-      return (answers[id]?.length ?? 0) === 0
-    })
-    if (unanswered.length > 0) {
-      toast.error("Ответьте на все вопросы перед отправкой")
-      return
-    }
+    submitCurrentAnswers(false)
+  }
 
-    submitMutation.mutate({
-      path: { lessonId },
-      body: { answers },
-    })
+  const handleStartTimedQuiz = () => {
+    warnedOneMinuteRef.current = false
+    autoSubmittedRef.current = false
+    setStartedAt(Date.now())
   }
 
   const handleStartRetake = () => {
     setAnswers({})
+    setUnansweredIds([])
+    warnedOneMinuteRef.current = false
+    autoSubmittedRef.current = false
+    setStartedAt(null)
+    clearQuizDraft(lessonId)
     setShowAttemptForm(true)
   }
 
   return (
-    <section className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+    <section className="rounded-xl border border-border bg-card p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
         <div className="flex items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
             <ClipboardCheck className="size-5" />
           </span>
           <div>
             <h2 className="font-display text-xl font-medium">
               {quiz.title || "Тест по уроку"}
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Проходной балл: {quiz.passingScore}% · Попытки:{" "}
-              {remainingAttempts === null
-                ? "неограниченно"
-                : `осталось ${remainingAttempts} из ${attemptsUsed + remainingAttempts}`}
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <span>Проходной балл: {quiz.passingScore}%</span>
+              <span>·</span>
+              <span>
+                Попытки:{" "}
+                {remainingAttempts === null
+                  ? "без ограничений"
+                  : `осталось ${remainingAttempts} из ${attemptsUsed + remainingAttempts}`}
+              </span>
+              {hasTimeLimit && (
+                <>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="size-3.5" />
+                    {quiz.timeLimitMinutes} мин
+                  </span>
+                </>
+              )}
+              {bestScore !== null && (
+                <>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                    <Trophy className="size-3.5 text-brand" />
+                    Лучший: {bestScore}%
+                  </span>
+                </>
+              )}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {displayRemainingSeconds !== null && showAttemptForm && (
+            <span
+              aria-live="polite"
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-xs font-semibold tabular-nums",
+                displayRemainingSeconds <= 60
+                  ? "bg-destructive-soft text-destructive"
+                  : "bg-brand-soft text-brand"
+              )}
+            >
+              <Timer className="size-3.5" />
+              {formatDurationClock(displayRemainingSeconds)}
+            </span>
+          )}
           {isPassed && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-xs font-medium text-success">
               <CheckCircle2 className="size-3.5" />
@@ -219,34 +468,41 @@ export function EditorJsQuizPlayer({
         </div>
       </div>
 
-      {showHistory && attemptsQuery.data && (
-        <div className="mt-5 rounded-2xl border border-border bg-background p-4">
+      {showHistory && (
+        <div className="mt-5 rounded-lg border border-border bg-background p-4">
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             Все попытки
           </p>
-          <ul className="mt-3 divide-y divide-border text-sm">
-            {attemptsQuery.data.data.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2.5"
-              >
-                <span>
-                  Попытка #{item.attemptNumber} ·{" "}
-                  <span className="text-muted-foreground">
-                    {formatDate(item.submittedAt)}
-                  </span>
-                </span>
-                <span
-                  className={cn(
-                    "font-mono font-medium",
-                    item.passed ? "text-success" : "text-destructive"
-                  )}
+          {attemptsQuery.isPending ? (
+            <div className="mt-3 space-y-2">
+              <Skeleton className="h-8 w-full rounded-lg" />
+              <Skeleton className="h-8 w-full rounded-lg" />
+            </div>
+          ) : attemptsQuery.data ? (
+            <ul className="mt-3 divide-y divide-border text-sm">
+              {attemptsQuery.data.data.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5"
                 >
-                  {item.scorePercent}% ({item.earnedPoints}/{item.totalPoints})
-                </span>
-              </li>
-            ))}
-          </ul>
+                  <span>
+                    Попытка #{item.attemptNumber} ·{" "}
+                    <span className="text-muted-foreground">
+                      {formatDate(item.submittedAt)}
+                    </span>
+                  </span>
+                  <span
+                    className={cn(
+                      "font-mono font-medium",
+                      item.passed ? "text-success" : "text-destructive"
+                    )}
+                  >
+                    {item.scorePercent}% ({item.earnedPoints}/{item.totalPoints})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       )}
 
@@ -254,7 +510,7 @@ export function EditorJsQuizPlayer({
         <div className="mt-6 space-y-6">
           <div
             className={cn(
-              "flex flex-col justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center",
+              "flex flex-col justify-between gap-4 rounded-lg border p-5 sm:flex-row sm:items-center",
               activeResult.passed
                 ? "border-success/30 bg-success-soft/50"
                 : "border-destructive/30 bg-destructive-soft/50"
@@ -269,11 +525,11 @@ export function EditorJsQuizPlayer({
               <div>
                 <p className="font-display text-lg font-medium">
                   {activeResult.passed
-                    ? "Тест успешно сдан"
-                    : "Проходной балл не набран"}
+                    ? "Отлично! Тест сдан"
+                    : "Пока не хватило до проходного"}
                 </p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  Результат: {activeResult.scorePercent}% (
+                  Твой результат: {activeResult.scorePercent}% (
                   {activeResult.earnedPoints} из {activeResult.totalPoints}{" "}
                   баллов) · Попытка #{activeResult.attemptNumber}
                 </p>
@@ -289,43 +545,101 @@ export function EditorJsQuizPlayer({
           </div>
 
           <div className="space-y-3">
-            {activeResult.resultsBreakdown.map((item, idx) => (
-              <div
-                key={item.blockId}
-                className="rounded-2xl border border-border bg-background p-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className="font-medium">
-                    {idx + 1}. {item.question}
-                  </p>
-                  <span
-                    className={cn(
-                      "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium",
-                      item.isCorrect
-                        ? "bg-success-soft text-success"
-                        : "bg-destructive-soft text-destructive"
+            {activeResult.resultsBreakdown.map((item, idx) => {
+              const optionLabels = optionsMapByBlockId.get(item.blockId)
+              const selectedLabels = item.selectedOptionIds
+                .map((id) => optionLabels?.get(id) ?? id)
+                .filter(Boolean)
+              const correctLabels = item.correctOptionIds
+                .map((id) => optionLabels?.get(id) ?? id)
+                .filter(Boolean)
+
+              return (
+                <div
+                  key={item.blockId}
+                  className="rounded-lg border border-border bg-background p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-medium">
+                      {idx + 1}. {item.question}
+                    </p>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium",
+                        item.isCorrect
+                          ? "bg-success-soft text-success"
+                          : "bg-destructive-soft text-destructive"
+                      )}
+                    >
+                      {item.isCorrect ? "Верно" : "Ошибка"} ({item.earnedPoints}
+                      /{item.totalPoints})
+                    </span>
+                  </div>
+
+                  <div className="mt-3 space-y-1.5 text-sm">
+                    <p className="text-muted-foreground">
+                      <span className="font-medium text-foreground">
+                        Твой ответ:{" "}
+                      </span>
+                      {selectedLabels.length > 0
+                        ? selectedLabels.join(", ")
+                        : "ответ не выбран"}
+                    </p>
+
+                    {correctLabels.length > 0 && !item.isCorrect && (
+                      <p className="text-success">
+                        <span className="font-medium">Правильный ответ: </span>
+                        {correctLabels.join(", ")}
+                      </p>
                     )}
-                  >
-                    {item.isCorrect ? "Верно" : "Ошибка"} ({item.earnedPoints}/
-                    {item.totalPoints})
-                  </span>
+
+                    {item.explanation && (
+                      <p className="rounded-md bg-secondary/60 px-3 py-2 text-muted-foreground">
+                        {item.explanation}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                {item.explanation && (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {item.explanation}
-                  </p>
-                )}
-              </div>
-            ))}
+              )
+            })}
           </div>
 
           {!canRetake && !activeResult.passed && (
             <p className="text-sm text-muted-foreground">
-              Все {pluralize(attemptsUsed, ATTEMPT_FORMS)} использованы.
-              Обратитесь к преподавателю или администратору за дополнительной
-              попыткой.
+              Все {pluralize(attemptsUsed, ATTEMPT_FORMS)} использованы. Напиши
+              преподавателю или администратору, чтобы открыть дополнительную
+              попытку.
             </p>
           )}
+        </div>
+      ) : isTimerGateVisible ? (
+        <div className="mt-6 rounded-lg border border-border bg-background p-6 text-center">
+          <span className="mx-auto flex size-11 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            <Timer className="size-5" />
+          </span>
+          <h3 className="mt-3 font-display text-lg font-medium">
+            Тест с ограничением по времени
+          </h3>
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">
+            В тесте {questionEntries.length} вопросов, на прохождение даётся{" "}
+            {quiz.timeLimitMinutes} мин. Таймер запустится только когда ты
+            нажмёшь кнопку ниже.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            {activeResult && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setShowAttemptForm(false)}
+              >
+                Назад к результату
+              </Button>
+            )}
+            <Button type="button" size="lg" onClick={handleStartTimedQuiz}>
+              <Play />
+              Начать тест
+            </Button>
+          </div>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-6 space-y-6">
@@ -339,22 +653,43 @@ export function EditorJsQuizPlayer({
             const q = parseQuestionData(block.data)
             if (!q) return null
             const selected = answers[blockId] ?? []
+            const qNum = questionNumberByBlockId.get(blockId) ?? 1
+            const isMissing = unansweredIds.includes(blockId)
 
             return (
               <div
                 key={blockId}
-                className="rounded-2xl border border-border bg-background p-5"
+                ref={(el) => {
+                  if (el) questionRefs.current.set(blockId, el)
+                  else questionRefs.current.delete(blockId)
+                }}
+                className={cn(
+                  "rounded-lg border bg-background p-4 transition-colors sm:p-5",
+                  isMissing ? "border-destructive/70" : "border-border"
+                )}
               >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="font-display text-base font-medium">
-                    {q.question}
-                  </h3>
-                  <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                    {q.questionType === "multiple"
-                      ? "Несколько ответов"
-                      : "Один ответ"}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <span className="font-mono font-medium">
+                    Вопрос {qNum} из {questionEntries.length} · {q.points} б.
                   </span>
+                  <div className="flex items-center gap-2">
+                    {isMissing && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-destructive-soft px-2 py-0.5 font-medium text-destructive">
+                        <AlertCircle className="size-3" />
+                        Пропущен
+                      </span>
+                    )}
+                    <span className="font-mono">
+                      {q.questionType === "multiple"
+                        ? "Несколько ответов"
+                        : "Один ответ"}
+                    </span>
+                  </div>
                 </div>
+
+                <h3 className="mt-2 font-display text-base font-medium">
+                  {q.question}
+                </h3>
 
                 {q.questionType === "single" ? (
                   <RadioGroup
@@ -370,7 +705,7 @@ export function EditorJsQuizPlayer({
                           key={opt.id}
                           htmlFor={inputId}
                           className={cn(
-                            "flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition-colors",
+                            "flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm transition-colors",
                             active
                               ? "border-primary bg-brand-soft/60"
                               : "border-border hover:bg-secondary/50"
@@ -392,7 +727,7 @@ export function EditorJsQuizPlayer({
                           key={opt.id}
                           htmlFor={inputId}
                           className={cn(
-                            "flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition-colors",
+                            "flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm transition-colors",
                             active
                               ? "border-primary bg-brand-soft/60"
                               : "border-border hover:bg-secondary/50"
@@ -419,24 +754,29 @@ export function EditorJsQuizPlayer({
             )
           })}
 
-          <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
-            {activeResult && (
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <span className="text-sm text-muted-foreground tabular-nums">
+              Отвечено {answeredCount} из {questionEntries.length}
+            </span>
+            <div className="flex flex-wrap items-center gap-3">
+              {activeResult && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setShowAttemptForm(false)}
+                >
+                  Отмена
+                </Button>
+              )}
               <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setShowAttemptForm(false)}
+                type="submit"
+                size="lg"
+                isLoading={submitMutation.isPending}
+                disabled={remainingAttempts === 0}
               >
-                Отмена
+                Отправить ответы
               </Button>
-            )}
-            <Button
-              type="submit"
-              size="lg"
-              isLoading={submitMutation.isPending}
-              disabled={remainingAttempts === 0}
-            >
-              Отправить ответы
-            </Button>
+            </div>
           </div>
         </form>
       )}
@@ -445,6 +785,7 @@ export function EditorJsQuizPlayer({
 }
 
 function EditorJsStaticBlock({ block }: { block: EditorJsBlock }) {
+  const [copied, setCopied] = useState(false)
   const data = block.data
 
   if (block.type === "header") {
@@ -469,17 +810,42 @@ function EditorJsStaticBlock({ block }: { block: EditorJsBlock }) {
 
   if (block.type === "code") {
     const code = typeof data.code === "string" ? data.code : ""
+    const handleCopy = () => {
+      void navigator.clipboard?.writeText(code).then(() => {
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 2000)
+      })
+    }
     return (
-      <pre className="overflow-x-auto rounded-2xl border border-border bg-background p-4 font-mono text-[13px] leading-6">
-        <code>{code}</code>
-      </pre>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-lg border border-border bg-card/95 px-2.5 py-1 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-secondary"
+        >
+          {copied ? (
+            <>
+              <Check className="size-3" />
+              Скопировано
+            </>
+          ) : (
+            <>
+              <Copy className="size-3" />
+              Копировать
+            </>
+          )}
+        </button>
+        <pre className="overflow-x-auto rounded-lg border border-border bg-background p-4 pr-24 font-mono text-[13px] leading-6">
+          <code>{code}</code>
+        </pre>
+      </div>
     )
   }
 
   if (block.type === "quote") {
     const text = typeof data.text === "string" ? data.text : ""
     return (
-      <blockquote className="rounded-2xl border-l-2 border-brand bg-brand-soft/60 px-5 py-3 text-sm">
+      <blockquote className="rounded-lg border-l-2 border-brand bg-brand-soft/60 px-5 py-3 text-sm">
         {text}
       </blockquote>
     )
@@ -518,7 +884,7 @@ function EditorJsStaticBlock({ block }: { block: EditorJsBlock }) {
     const url = typeof data.url === "string" ? data.url : file?.url
     if (!url) return null
     return (
-      <figure className="overflow-hidden rounded-2xl border border-border">
+      <figure className="overflow-hidden rounded-lg border border-border">
         <img
           src={url}
           alt={typeof data.caption === "string" ? data.caption : ""}

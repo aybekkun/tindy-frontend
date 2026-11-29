@@ -23,7 +23,7 @@ import type { User } from "@/types/api"
 import { formatPhone } from "@/utils/format"
 
 interface UserAccountMenuProps {
-  user: Pick<User, "fullName" | "phone" | "avatarUrl">
+  user: Pick<User, "fullName" | "phone" | "email" | "avatarUrl">
   showName?: boolean
   variant?: "avatar" | "name" | "sidebar"
 }
@@ -68,7 +68,7 @@ export function UserAccountMenu({
                 {user.fullName || "Ученик Tindy"}
               </span>
               <span className="truncate text-xs text-muted-foreground">
-                {formatPhone(user.phone)}
+                {user.phone ? formatPhone(user.phone) : (user.email ?? "—")}
               </span>
             </div>
             <ChevronsUpDown className="ml-auto size-4" />
@@ -91,7 +91,7 @@ export function UserAccountMenu({
             />
             {mode === "name" && (
               <span className="max-w-36 truncate font-medium">
-                {user.fullName || formatPhone(user.phone)}
+                {user.fullName || (user.phone ? formatPhone(user.phone) : user.email) || "Профиль"}
               </span>
             )}
           </button>
@@ -116,7 +116,7 @@ export function UserAccountMenu({
                 {user.fullName || "Ученик Tindy"}
               </p>
               <p className="truncate text-xs text-muted-foreground">
-                {formatPhone(user.phone)}
+                {user.phone ? formatPhone(user.phone) : (user.email ?? "—")}
               </p>
             </div>
           </div>

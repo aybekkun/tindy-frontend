@@ -1,15 +1,8 @@
-import axios, {
-  type AxiosRequestConfig,
-  type InternalAxiosRequestConfig,
-} from "axios"
+import axios, { type AxiosRequestConfig } from "axios"
 import { toast } from "sonner"
 
 import { env } from "@/config/env"
-import type {
-  ApiErrorResponse,
-  GetCsrfTokenResponse,
-  RefreshTokenResponse,
-} from "@/lib/api/generated/types.gen"
+import type { ApiErrorResponse } from "@/lib/api/generated/types.gen"
 import { useAuthStore } from "@/stores/auth-store"
 
 export class ApiError extends Error {
@@ -42,24 +35,21 @@ const BACKEND_ERROR_MESSAGES: Record<string, string> = {
   OTP_EXPIRED: "Срок действия кода истёк. Запросите новый код",
   OTP_MAX_ATTEMPTS: "Превышено количество попыток. Запросите новый код",
   TOKEN_EXPIRED: "Срок действия сессии истёк",
-  TOKEN_REUSE_DETECTED:
-    "Обнаружено повторное использование токена. Все сессии отозваны",
-  INVALID_REFRESH_TOKEN: "Недействительный токен обновления",
-  EXPIRED_REFRESH_TOKEN: "Срок действия сессии истёк",
-  REFRESH_TOKEN_REQUIRED: "Требуется повторная авторизация",
   AUTHENTICATION_REQUIRED: "Требуется авторизация",
   UNAUTHORIZED: "Требуется авторизация",
   FORBIDDEN: "Недостаточно прав для выполнения действия",
-  COURSE_ACCESS_REQUIRED: "Доступ к курсу закрыт. Свяжитесь с нами для открытия доступа",
-  COURSE_NOT_COMPLETED: "Для получения сертификата нужно пройти 100% уроков курса",
+  COURSE_ACCESS_REQUIRED:
+    "Доступ к курсу закрыт. Свяжитесь с нами для открытия доступа",
+  COURSE_NOT_COMPLETED:
+    "Для получения сертификата нужно пройти 100% уроков курса",
   FULL_NAME_REQUIRED: "Укажите полное имя для выпуска сертификата",
-  QUIZ_MUST_BE_PASSED: "Этот урок является тестом — пройдите тест, чтобы завершить его",
+  QUIZ_MUST_BE_PASSED:
+    "Этот урок является тестом — пройдите тест, чтобы завершить его",
   MAX_ATTEMPTS_REACHED: "Попытки прохождения теста исчерпаны",
   RETAKE_NOT_ALLOWED: "Повторная пересдача этого теста отключена",
   CERTIFICATE_NOT_FOUND: "Сертификат с таким кодом не найден",
   COURSE_NOT_FOUND: "Курс не найден",
   LESSON_NOT_FOUND: "Урок не найден",
-  INVALID_CSRF_TOKEN: "Недействительный CSRF-токен",
   RATE_LIMIT_EXCEEDED: "Слишком много запросов. Попробуйте позже",
   VALIDATION_ERROR: "Проверьте корректность введённых данных",
   NOT_FOUND: "Запрошенный ресурс не найден",
@@ -167,157 +157,28 @@ export const api = axios.create({
   },
 })
 
-let csrfPromise: Promise<string> | null = null
-let refreshPromise: Promise<string | null> | null = null
-
-export async function ensureCsrfToken(forceRefresh = false): Promise<string> {
-  if (!forceRefresh) {
-    const existing = useAuthStore.getState().csrfToken
-    if (existing) {
-      return existing
-    }
-  }
-
-  if (csrfPromise) {
-    return csrfPromise
-  }
-
-  csrfPromise = rawApi
-    .get<GetCsrfTokenResponse>("/api/v1/auth/csrf")
-    .then((response) => {
-      const token = response.data.data.csrfToken
-      useAuthStore.getState().setCsrfToken(token)
-      return token
-    })
-    .finally(() => {
-      csrfPromise = null
-    })
-
-  return csrfPromise
-}
-
-export async function refreshAccessToken(): Promise<string | null> {
-  if (refreshPromise) {
-    return refreshPromise
-  }
-
-  refreshPromise = (async () => {
-    try {
-      let csrfToken = await ensureCsrfToken()
-
-      try {
-        const response = await rawApi.post<RefreshTokenResponse>(
-          "/api/v1/auth/refresh",
-          {},
-          {
-            headers: {
-              "x-csrf-token": csrfToken,
-            },
-          }
-        )
-
-        const { accessToken, csrfToken: nextCsrfToken } = response.data.data
-        useAuthStore.getState().setTokens({
-          accessToken,
-          csrfToken: nextCsrfToken,
-        })
-        return accessToken
-      } catch (err) {
-        if (
-          axios.isAxiosError<ApiErrorResponse>(err) &&
-          err.response?.status === 403 &&
-          err.response.data?.error?.code === "INVALID_CSRF_TOKEN"
-        ) {
-          csrfToken = await ensureCsrfToken(true)
-          const retryResponse = await rawApi.post<RefreshTokenResponse>(
-            "/api/v1/auth/refresh",
-            {},
-            {
-              headers: {
-                "x-csrf-token": csrfToken,
-              },
-            }
-          )
-
-          const { accessToken, csrfToken: nextCsrfToken } =
-            retryResponse.data.data
-          useAuthStore.getState().setTokens({
-            accessToken,
-            csrfToken: nextCsrfToken,
-          })
-          return accessToken
-        }
-
-        throw err
-      }
-    } catch {
-      useAuthStore.getState().clearAuth()
-      return null
-    } finally {
-      refreshPromise = null
-    }
-  })()
-
-  return refreshPromise
-}
-
-const AUTH_BYPASS_PATHS = [
-  "/api/v1/auth/login",
-  "/api/v1/auth/register",
-  "/api/v1/auth/otp/request",
-  "/api/v1/auth/otp/verify",
-  "/api/v1/auth/refresh",
-  "/api/v1/auth/logout",
-]
+const AUTH_BYPASS_PATHS = ["/api/v1/auth/me", "/api/auth/"]
 
 function isAuthBypassRequest(url?: string): boolean {
   if (!url) return false
   return AUTH_BYPASS_PATHS.some((path) => url.includes(path))
 }
 
-type RetryableRequestConfig = InternalAxiosRequestConfig & {
-  _retry?: boolean
-}
-
-api.interceptors.request.use((config) => {
-  const { accessToken, csrfToken } = useAuthStore.getState()
-
-  if (accessToken) {
-    config.headers.set("Authorization", `Bearer ${accessToken}`)
-  }
-
-  const method = (config.method ?? "get").toUpperCase()
-  if (!["GET", "HEAD", "OPTIONS"].includes(method) && csrfToken) {
-    config.headers.set("x-csrf-token", csrfToken)
-  }
-
-  return config
-})
-
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
+  (error) => {
     if (!axios.isAxiosError(error)) {
       return Promise.reject(normalizeApiError(error))
     }
 
-    const config = error.config as RetryableRequestConfig | undefined
-
-    if (
-      error.response?.status === 401 &&
-      config &&
-      !config._retry &&
-      !isAuthBypassRequest(config.url)
-    ) {
-      config._retry = true
-      const newAccessToken = await refreshAccessToken()
-
-      if (newAccessToken) {
-        config.headers.set("Authorization", `Bearer ${newAccessToken}`)
-        return api(config)
+    const url = error.config?.url
+    if (error.response?.status === 401 && !isAuthBypassRequest(url)) {
+      const wasAuthenticated =
+        useAuthStore.getState().status === "authenticated"
+      useAuthStore.getState().clearAuth()
+      if (wasAuthenticated) {
+        toast.error("Сессия истекла. Пожалуйста, войдите снова.")
       }
-
-      toast.error("Сессия истекла. Пожалуйста, войдите снова.")
       unauthorizedHandler?.()
     }
 

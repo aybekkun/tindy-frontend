@@ -15,6 +15,8 @@ import { Route as PublicRouteImport } from './routes/_public'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth.register'
 import { Route as PublicIndexRouteImport } from './routes/_public.index'
+import { Route as PublicPrivacyRouteImport } from './routes/_public.privacy'
+import { Route as PublicTermsRouteImport } from './routes/_public.terms'
 import { Route as LessonIdRouteImport } from './routes/lesson.$id'
 import { Route as AuthenticatedAccountIndexRouteImport } from './routes/_authenticated.account.index'
 import { Route as AuthenticatedAccountCertificatesRouteImport } from './routes/_authenticated.account.certificates'
@@ -49,6 +51,16 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
 const PublicIndexRoute = PublicIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicPrivacyRoute = PublicPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicTermsRoute = PublicTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => PublicRoute,
 } as any)
 const LessonIdRoute = LessonIdRouteImport.update({
@@ -101,6 +113,8 @@ export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
+  '/privacy': typeof PublicPrivacyRoute
+  '/terms': typeof PublicTermsRoute
   '/lesson/$id': typeof LessonIdRoute
   '/account/certificates': typeof AuthenticatedAccountCertificatesRoute
   '/account/sessions': typeof AuthenticatedAccountSessionsRoute
@@ -114,6 +128,8 @@ export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
+  '/privacy': typeof PublicPrivacyRoute
+  '/terms': typeof PublicTermsRoute
   '/lesson/$id': typeof LessonIdRoute
   '/account/certificates': typeof AuthenticatedAccountCertificatesRoute
   '/account/sessions': typeof AuthenticatedAccountSessionsRoute
@@ -130,6 +146,8 @@ export interface FileRoutesById {
   '/_public': typeof PublicRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
+  '/_public/privacy': typeof PublicPrivacyRoute
+  '/_public/terms': typeof PublicTermsRoute
   '/lesson/$id': typeof LessonIdRoute
   '/_public/': typeof PublicIndexRoute
   '/_authenticated/account/certificates': typeof AuthenticatedAccountCertificatesRoute
@@ -146,6 +164,8 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
+    | '/privacy'
+    | '/terms'
     | '/lesson/$id'
     | '/account/certificates'
     | '/account/sessions'
@@ -159,6 +179,8 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
+    | '/privacy'
+    | '/terms'
     | '/lesson/$id'
     | '/account/certificates'
     | '/account/sessions'
@@ -174,6 +196,8 @@ export interface FileRouteTypes {
     | '/_public'
     | '/_auth/login'
     | '/_auth/register'
+    | '/_public/privacy'
+    | '/_public/terms'
     | '/lesson/$id'
     | '/_public/'
     | '/_authenticated/account/certificates'
@@ -234,6 +258,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof PublicIndexRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/privacy': {
+      id: '/_public/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PublicPrivacyRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/terms': {
+      id: '/_public/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof PublicTermsRouteImport
       parentRoute: typeof PublicRoute
     }
     '/lesson/$id': {
@@ -326,6 +364,8 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 )
 
 interface PublicRouteChildren {
+  PublicPrivacyRoute: typeof PublicPrivacyRoute
+  PublicTermsRoute: typeof PublicTermsRoute
   PublicIndexRoute: typeof PublicIndexRoute
   PublicCoursesSlugRoute: typeof PublicCoursesSlugRoute
   PublicCoursesIndexRoute: typeof PublicCoursesIndexRoute
@@ -333,6 +373,8 @@ interface PublicRouteChildren {
 }
 
 const PublicRouteChildren: PublicRouteChildren = {
+  PublicPrivacyRoute: PublicPrivacyRoute,
+  PublicTermsRoute: PublicTermsRoute,
   PublicIndexRoute: PublicIndexRoute,
   PublicCoursesSlugRoute: PublicCoursesSlugRoute,
   PublicCoursesIndexRoute: PublicCoursesIndexRoute,

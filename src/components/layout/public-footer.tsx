@@ -135,7 +135,7 @@ export function PublicFooter() {
               </li>
               <li>
                 <span className="text-inverse-foreground/45">
-                  Вечный доступ после открытия
+                  Именной сертификат после курса
                 </span>
               </li>
               <li>
@@ -148,10 +148,24 @@ export function PublicFooter() {
         </div>
       </div>
 
-      <div className="page-container relative z-10 flex flex-col gap-2 border-t border-inverse-foreground/10 py-6 text-sm text-inverse-foreground/50 sm:flex-row sm:justify-between">
-        <p>
-          {brandName} © {new Date().getFullYear()} Все права защищены.
-        </p>
+      <div className="page-container relative z-10 flex flex-col gap-3 border-t border-inverse-foreground/10 py-6 text-sm text-inverse-foreground/50 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+          <p>
+            {brandName} © {new Date().getFullYear()} Все права защищены.
+          </p>
+          <Link
+            to="/privacy"
+            className="transition-colors hover:text-inverse-foreground"
+          >
+            Политика конфиденциальности
+          </Link>
+          <Link
+            to="/terms"
+            className="transition-colors hover:text-inverse-foreground"
+          >
+            Пользовательское соглашение
+          </Link>
+        </div>
         <p>Телефон для подключения курсов: {supportPhone}</p>
       </div>
     </footer>

@@ -1,155 +1,230 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Link, useNavigate } from "@tanstack/react-router"
-import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react"
-import { toast } from "sonner"
+import {
+  Award,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  LockOpen,
+  RotateCcw,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import {
-  completeLessonMutation,
-  getCourseBySlugQueryKey,
-  getLessonByIdQueryKey,
-  getMyLearningOverviewQueryKey,
-  listMyEnrolledCoursesQueryKey,
-  uncompleteLessonMutation,
-} from "@/lib/api/generated/@tanstack/react-query.gen"
-import { normalizeApiError } from "@/lib/api-client"
+import { useLessonProgressMutations } from "@/features/lessons/api"
 import type { LessonDetailDto } from "@/types/api"
 
 interface LessonNavigationProps {
   lesson: LessonDetailDto
+  isQuizAttemptActive?: boolean
+  onOpenPurchase: () => void
+  onOpenCertificate: () => void
 }
 
-export function LessonNavigation({ lesson }: LessonNavigationProps) {
+export function LessonNavigation({
+  lesson,
+  isQuizAttemptActive = false,
+  onOpenPurchase,
+  onOpenCertificate,
+}: LessonNavigationProps) {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const isQuizLesson = lesson.type === "QUIZ" || Boolean(lesson.quiz)
 
-  const invalidateProgress = () => {
-    void queryClient.invalidateQueries({
-      queryKey: getLessonByIdQueryKey({ path: { id: lesson.id } }),
-    })
-    void queryClient.invalidateQueries({
-      queryKey: getCourseBySlugQueryKey({ path: { slug: lesson.course.slug } }),
-    })
-    void queryClient.invalidateQueries({
-      queryKey: getMyLearningOverviewQueryKey(),
-    })
-    void queryClient.invalidateQueries({
-      queryKey: listMyEnrolledCoursesQueryKey(),
-    })
+  const { complete, uncomplete, isPending } = useLessonProgressMutations({
+    lessonId: lesson.id,
+    courseSlug: lesson.course.slug,
+  })
+
+  const allProgramLessons = [
+    ...lesson.program.sections.flatMap((s) => s.lessons),
+    ...lesson.program.standaloneLessons,
+  ]
+  const hasLockedLessons = allProgramLessons.some((l) => l.isLocked)
+  const isPreviewMode = !lesson.course.hasAccess && hasLockedLessons
+
+  const handleCompleteAndContinue = () => {
+    complete.mutate(
+      { path: { lessonId: lesson.id } },
+      {
+        onSuccess: () => {
+          if (lesson.nextLessonId) {
+            void navigate({
+              to: "/lesson/$id",
+              params: { id: lesson.nextLessonId },
+            })
+          }
+        },
+      }
+    )
   }
 
-  const completeMutation = useMutation({
-    ...completeLessonMutation(),
-    onSuccess: (response) => {
-      invalidateProgress()
-      if (response.data.canIssueCertificate) {
-        toast.success(
-          "Поздравляем! Курс пройден на 100% — сертификат доступен!"
-        )
-      } else {
-        toast.success("Урок отмечен как пройденный")
-      }
-      if (lesson.nextLessonId) {
-        void navigate({
-          to: "/lesson/$id",
-          params: { id: lesson.nextLessonId },
-        })
-      }
-    },
-    onError: (err) => {
-      toast.error(normalizeApiError(err).message)
-    },
-  })
-
-  const uncompleteMutation = useMutation({
-    ...uncompleteLessonMutation(),
-    onSuccess: () => {
-      invalidateProgress()
-    },
-    onError: (err) => {
-      toast.error(normalizeApiError(err).message)
-    },
-  })
-
-  const isPending = completeMutation.isPending || uncompleteMutation.isPending
+  const handleCompleteOnly = () => {
+    complete.mutate({ path: { lessonId: lesson.id } })
+  }
 
   return (
-    <footer className="sticky right-0 bottom-0 left-0 z-10 border-t border-border bg-background py-3 font-medium">
-      <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4">
+    <footer className="z-10 flex min-h-16 shrink-0 items-center border-t border-border bg-card py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] font-medium md:h-16 md:py-0 md:pb-0">
+      <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-2 px-3.5 sm:px-6">
         <div>
           {lesson.prevLessonId ? (
             <Button variant="outline" asChild className="gap-2">
               <Link to="/lesson/$id" params={{ id: lesson.prevLessonId }}>
                 <ChevronLeft className="size-4" />
+                <span className="sm:hidden">Назад</span>
                 <span className="hidden sm:inline">Предыдущий урок</span>
               </Link>
             </Button>
-          ) : (
-            <Button variant="outline" disabled className="gap-2">
-              <ChevronLeft className="size-4" />
-              <span className="hidden sm:inline">Предыдущий урок</span>
-            </Button>
-          )}
+          ) : null}
         </div>
 
-        <div className="flex items-center gap-2">
-          {!isQuizLesson && lesson.isCompleted && (
-            <Button
-              variant="ghost"
-              disabled={isPending}
-              onClick={() =>
-                uncompleteMutation.mutate({ path: { lessonId: lesson.id } })
-              }
-            >
-              <RotateCcw className="size-4" />
-              <span className="hidden sm:inline">Снять отметку</span>
-            </Button>
-          )}
-
-          {isQuizLesson ? (
-            lesson.nextLessonId ? (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {isPreviewMode ? (
+            <>
+              {lesson.nextLessonId && (
+                <Button variant="outline" asChild className="gap-2">
+                  <Link to="/lesson/$id" params={{ id: lesson.nextLessonId }}>
+                    <span className="sm:hidden">Далее</span>
+                    <span className="hidden sm:inline">
+                      Следующий бесплатный
+                    </span>
+                    <ChevronRight className="size-4" />
+                  </Link>
+                </Button>
+              )}
+              <Button variant="default" onClick={onOpenPurchase} className="gap-2">
+                <LockOpen className="size-4" />
+                <span>Открыть полный курс</span>
+              </Button>
+            </>
+          ) : isQuizLesson ? (
+            isQuizAttemptActive && !lesson.isCompleted ? (
+              <span className="hidden text-xs text-muted-foreground sm:inline">
+                Отправь ответы в тесте выше, чтобы завершить урок
+              </span>
+            ) : lesson.nextLessonId ? (
               <Button
                 variant={lesson.isCompleted ? "default" : "outline"}
                 asChild
                 className="gap-2"
               >
                 <Link to="/lesson/$id" params={{ id: lesson.nextLessonId }}>
+                  <span className="sm:hidden">Далее</span>
                   <span className="hidden sm:inline">Следующий урок</span>
                   <ChevronRight className="size-4" />
                 </Link>
               </Button>
-            ) : null
+            ) : (
+              <FinalLessonCta
+                lesson={lesson}
+                onOpenCertificate={onOpenCertificate}
+              />
+            )
           ) : !lesson.isCompleted ? (
-            <Button
-              variant="default"
-              disabled={isPending}
-              isLoading={isPending}
-              onClick={() =>
-                completeMutation.mutate({ path: { lessonId: lesson.id } })
-              }
-              className="gap-2"
-            >
-              <span className="hidden sm:inline">
-                {lesson.nextLessonId ? "Следующий урок" : "Завершить курс"}
-              </span>
-              <ChevronRight className="size-4" />
-            </Button>
-          ) : lesson.nextLessonId ? (
-            <Button variant="default" asChild className="gap-2">
-              <Link to="/lesson/$id" params={{ id: lesson.nextLessonId }}>
-                <span className="hidden sm:inline">Следующий урок</span>
+            <>
+              {lesson.nextLessonId && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isPending}
+                  onClick={handleCompleteOnly}
+                  className="gap-1.5"
+                >
+                  <Check className="size-4" />
+                  <span className="hidden sm:inline">Отметить пройденным</span>
+                  <span className="sm:hidden">Отметить</span>
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="default"
+                disabled={isPending}
+                isLoading={complete.isPending}
+                onClick={handleCompleteAndContinue}
+                className="gap-2"
+              >
+                <span className="sm:hidden">
+                  {lesson.nextLessonId ? "Готово · Далее" : "Завершить"}
+                </span>
+                <span className="hidden sm:inline">
+                  {lesson.nextLessonId
+                    ? "Завершить и далее"
+                    : "Завершить курс"}
+                </span>
                 <ChevronRight className="size-4" />
-              </Link>
-            </Button>
+              </Button>
+            </>
           ) : (
-            <Button variant="outline" disabled className="gap-2">
-              <span className="hidden sm:inline">Урок завершён</span>
-              <ChevronRight className="size-4" />
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={isPending}
+                onClick={() =>
+                  uncomplete.mutate({ path: { lessonId: lesson.id } })
+                }
+              >
+                <RotateCcw className="size-4" />
+                <span className="sm:hidden">Снять</span>
+                <span className="hidden sm:inline">Снять отметку</span>
+              </Button>
+              {lesson.nextLessonId ? (
+                <Button variant="default" asChild className="gap-2">
+                  <Link to="/lesson/$id" params={{ id: lesson.nextLessonId }}>
+                    <span className="sm:hidden">Далее</span>
+                    <span className="hidden sm:inline">Следующий урок</span>
+                    <ChevronRight className="size-4" />
+                  </Link>
+                </Button>
+              ) : (
+                <FinalLessonCta
+                  lesson={lesson}
+                  onOpenCertificate={onOpenCertificate}
+                />
+              )}
+            </>
           )}
         </div>
       </div>
     </footer>
+  )
+}
+
+function FinalLessonCta({
+  lesson,
+  onOpenCertificate,
+}: {
+  lesson: LessonDetailDto
+  onOpenCertificate: () => void
+}) {
+  if (lesson.course.progressPercent === 100 && lesson.course.hasAccess) {
+    if (lesson.course.certificateCode) {
+      return (
+        <Button variant="default" asChild className="gap-2">
+          <Link to="/account/certificates">
+            <Award className="size-4" />
+            <span>Открыть сертификат</span>
+          </Link>
+        </Button>
+      )
+    }
+
+    return (
+      <Button
+        type="button"
+        variant="default"
+        onClick={onOpenCertificate}
+        className="gap-2"
+      >
+        <Award className="size-4" />
+        <span>Получить сертификат</span>
+      </Button>
+    )
+  }
+
+  return (
+    <Button variant="outline" asChild className="gap-2">
+      <Link to="/courses/$slug" params={{ slug: lesson.course.slug }}>
+        <span>К курсу</span>
+        <ChevronRight className="size-4" />
+      </Link>
+    </Button>
   )
 }

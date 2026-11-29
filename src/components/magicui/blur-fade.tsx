@@ -1,6 +1,8 @@
 import type { ReactNode } from "react"
 import { cn } from "cn"
-import { motion, useReducedMotion } from "framer-motion"
+import { m } from "framer-motion"
+
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 
 interface BlurFadeProps {
   children: ReactNode
@@ -32,7 +34,7 @@ export function BlurFade({
   }
 
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: yOffset }}
       {...(inView
         ? {
@@ -44,6 +46,6 @@ export function BlurFade({
       className={cn(className)}
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }

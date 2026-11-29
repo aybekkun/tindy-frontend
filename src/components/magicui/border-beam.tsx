@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react"
 import { cn } from "cn"
-import { motion, useReducedMotion } from "framer-motion"
+import { m } from "framer-motion"
+
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 
 interface BorderBeamProps {
   className?: string
@@ -41,7 +43,7 @@ export function BorderBeam({
         } as CSSProperties
       }
     >
-      <motion.div
+      <m.div
         className={cn(
           "aspect-square bg-linear-to-l from-(--color-from) via-(--color-to) to-transparent",
           className

@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 import {
   ArrowLeft,
-  CheckCircle,
+  CheckCircle2,
   ClipboardCheck,
   FileText,
   Lock,
@@ -11,7 +11,6 @@ import {
 } from "lucide-react"
 
 import { UserAccountMenu } from "@/components/shared/user-account-menu"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import {
@@ -20,13 +19,10 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar"
 import { useAuthStore } from "@/stores/auth-store"
@@ -41,6 +37,7 @@ interface LessonSidebarProps {
   sections: CourseSectionDto[]
   standaloneLessons: CourseProgramLessonDto[]
   activeLessonId: string
+  onLockedClick?: () => void
 }
 
 export function LessonSidebar({
@@ -48,22 +45,31 @@ export function LessonSidebar({
   sections,
   standaloneLessons,
   activeLessonId,
+  onLockedClick,
 }: LessonSidebarProps) {
   const user = useAuthStore((s) => s.user)
   const { setOpenMobile } = useSidebar()
 
-  const numbers = new Map<string, number>()
-  ;[...sections.flatMap((s) => s.lessons), ...standaloneLessons].forEach(
-    (lesson, index) => {
-      numbers.set(lesson.id, index + 1)
-    }
-  )
+  const numbers = useMemo(() => {
+    const map = new Map<string, number>()
+    ;[...sections.flatMap((s) => s.lessons), ...standaloneLessons].forEach(
+      (lesson, index) => {
+        map.set(lesson.id, index + 1)
+      }
+    )
+    return map
+  }, [sections, standaloneLessons])
 
   const closeMobile = () => setOpenMobile(false)
 
+  const handleLockedLessonClick = () => {
+    closeMobile()
+    onLockedClick?.()
+  }
+
   return (
     <Sidebar>
-      <SidebarHeader className="border-b border-sidebar-border">
+      <SidebarHeader className="space-y-2.5 border-b border-sidebar-border p-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <Button variant="link" className="text-sidebar-foreground" asChild>
@@ -78,73 +84,72 @@ export function LessonSidebar({
           </SidebarMenuItem>
         </SidebarMenu>
 
-        <div className="px-2 pb-2">
-          <div className="space-y-1">
+        <div className="rounded-lg bg-secondary/60 p-2.5">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Прогресс</span>
-              <span className="tabular-nums">{course.progressPercent}%</span>
+              <span>
+                Пройдено {course.completedLessonsCount} из{" "}
+                {course.totalLessonsCount}
+              </span>
+              <span className="font-medium text-foreground tabular-nums">
+                {course.progressPercent}%
+              </span>
             </div>
             <Progress value={course.progressPercent} className="h-2" />
           </div>
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="gap-5 px-4 py-4">
         {sections.map((section, index) => (
-          <SidebarGroup key={section.id}>
-            <SidebarGroupLabel className="flex gap-2 text-sm font-semibold">
-              <Badge
-                variant="outline"
-                className="flex size-6 shrink-0 items-center justify-center rounded-full text-xs"
-              >
+          <SidebarGroup key={section.id} className="p-0">
+            <div className="mb-2.5 flex items-center gap-2.5">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-sidebar-border bg-secondary/70 text-xs font-medium text-foreground tabular-nums">
                 {index + 1}
-              </Badge>
-              <span className="truncate">{section.title}</span>
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuSub>
-                    {section.lessons.map((lesson) => (
-                      <LessonItemRow
-                        key={lesson.id}
-                        lesson={lesson}
-                        lessonNumber={numbers.get(lesson.id) ?? 1}
-                        isCurrent={lesson.id === activeLessonId}
-                        onNavigate={closeMobile}
-                      />
-                    ))}
-                  </SidebarMenuSub>
-                </SidebarMenuItem>
+              </span>
+              <span className="line-clamp-2 text-sm font-medium text-muted-foreground">
+                {section.title}
+              </span>
+            </div>
+
+            <SidebarGroupContent className="ml-3 w-auto border-l border-sidebar-border py-0.5 pl-3">
+              <SidebarMenu className="gap-1.5">
+                {section.lessons.map((lesson) => (
+                  <LessonItemRow
+                    key={lesson.id}
+                    lesson={lesson}
+                    lessonNumber={numbers.get(lesson.id) ?? 1}
+                    isCurrent={lesson.id === activeLessonId}
+                    onNavigate={closeMobile}
+                    onLockedClick={handleLockedLessonClick}
+                  />
+                ))}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
 
         {standaloneLessons.length > 0 && (
-          <SidebarGroup>
+          <SidebarGroup className="p-0">
             <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuSub>
-                    {standaloneLessons.map((lesson) => (
-                      <LessonItemRow
-                        key={lesson.id}
-                        lesson={lesson}
-                        lessonNumber={numbers.get(lesson.id) ?? 1}
-                        isCurrent={lesson.id === activeLessonId}
-                        onNavigate={closeMobile}
-                      />
-                    ))}
-                  </SidebarMenuSub>
-                </SidebarMenuItem>
+              <SidebarMenu className="gap-1.5">
+                {standaloneLessons.map((lesson) => (
+                  <LessonItemRow
+                    key={lesson.id}
+                    lesson={lesson}
+                    lessonNumber={numbers.get(lesson.id) ?? 1}
+                    isCurrent={lesson.id === activeLessonId}
+                    onNavigate={closeMobile}
+                    onLockedClick={handleLockedLessonClick}
+                  />
+                ))}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         )}
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="h-16 shrink-0 justify-center border-t border-sidebar-border px-2 py-0">
         <SidebarMenu>
           <SidebarMenuItem>
             {user ? (
@@ -155,7 +160,7 @@ export function LessonSidebar({
                   to="/login"
                   search={{ redirect: `/lesson/${activeLessonId}` }}
                 >
-                  Войти по Telegram
+                  Войти через Telegram
                 </Link>
               </Button>
             )}
@@ -171,11 +176,13 @@ function LessonItemRow({
   lessonNumber,
   isCurrent,
   onNavigate,
+  onLockedClick,
 }: {
   lesson: CourseProgramLessonDto
   lessonNumber: number
   isCurrent: boolean
   onNavigate: () => void
+  onLockedClick: () => void
 }) {
   const itemRef = useRef<HTMLDivElement>(null)
 
@@ -192,65 +199,71 @@ function LessonItemRow({
 
   const getStatusIcon = () => {
     if (lesson.isLocked) {
-      return <Lock className="size-4 shrink-0" />
+      return <Lock className="size-4 shrink-0 text-muted-foreground" />
     }
     if (lesson.isCompleted) {
-      return <CheckCircle className="size-4 shrink-0 text-success" />
+      return <CheckCircle2 className="size-4 shrink-0 text-success" />
     }
     if (isQuiz) {
       return (
         <ClipboardCheck
-          className={cn("size-4 shrink-0", isCurrent && "text-primary")}
+          className={cn("size-4 shrink-0", isCurrent && "text-brand")}
         />
       )
     }
     if (lesson.type === "TEXT") {
       return (
         <FileText
-          className={cn("size-4 shrink-0", isCurrent && "text-primary")}
+          className={cn("size-4 shrink-0", isCurrent && "text-brand")}
         />
       )
     }
     return (
       <PlayCircle
-        className={cn("size-4 shrink-0", isCurrent && "text-primary")}
+        className={cn("size-4 shrink-0", isCurrent && "text-brand")}
       />
     )
   }
 
+  const rowContent = (
+    <div ref={itemRef} className="flex w-full items-start gap-2.5">
+      <div className="mt-0.5 shrink-0">{getStatusIcon()}</div>
+      <span className="min-w-0 flex-1 text-left text-sm leading-snug text-wrap">
+        {lessonNumber}. {lesson.title}
+      </span>
+    </div>
+  )
+
   return (
-    <SidebarMenuSubItem>
-      <SidebarMenuSubButton
-        asChild
-        isActive={isCurrent}
-        className={cn(
-          "group h-auto cursor-pointer py-2 transition-colors",
-          lesson.isLocked && "cursor-not-allowed overflow-hidden opacity-60",
-          isCurrent && "bg-primary/10! text-primary! hover:bg-primary/10"
-        )}
-      >
-        {lesson.isLocked ? (
-          <div className="flex w-full items-start gap-2">
-            <div className="mt-0.5">{getStatusIcon()}</div>
-            <span className="text-left text-sm text-wrap">
-              {lessonNumber}. {lesson.title}
-            </span>
-          </div>
-        ) : (
+    <SidebarMenuItem>
+      {lesson.isLocked ? (
+        <SidebarMenuButton
+          type="button"
+          onClick={onLockedClick}
+          className="h-auto rounded-md px-3 py-2 opacity-75 hover:opacity-100"
+        >
+          {rowContent}
+        </SidebarMenuButton>
+      ) : (
+        <SidebarMenuButton
+          asChild
+          isActive={isCurrent}
+          className={cn(
+            "h-auto rounded-md px-3 py-2 transition-colors",
+            isCurrent &&
+              "bg-brand-soft! font-medium text-brand! hover:bg-brand-soft"
+          )}
+        >
           <Link
             to="/lesson/$id"
             params={{ id: lesson.id }}
+            aria-current={isCurrent ? "page" : undefined}
             onClick={onNavigate}
           >
-            <div ref={itemRef} className="flex w-full items-start gap-2">
-              <div className="mt-0.5">{getStatusIcon()}</div>
-              <span className="text-left text-sm text-wrap">
-                {lessonNumber}. {lesson.title}
-              </span>
-            </div>
+            {rowContent}
           </Link>
-        )}
-      </SidebarMenuSubButton>
-    </SidebarMenuSubItem>
+        </SidebarMenuButton>
+      )}
+    </SidebarMenuItem>
   )
 }

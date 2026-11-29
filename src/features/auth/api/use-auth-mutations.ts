@@ -1,16 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-import { ensureCsrfToken, normalizeApiError } from "@/lib/api-client"
 import {
-  getMeQueryKey,
-  loginMutation,
-  logoutAllMutation,
-  logoutMutation,
-  registerMutation,
-  requestTelegramOtpMutation,
-  verifyTelegramOtpMutation,
-} from "@/lib/api/generated/@tanstack/react-query.gen"
+  invalidatePersonalizedContent,
+  syncAuthenticatedUser,
+} from "@/lib/auth-bootstrap"
+import {
+  authClient,
+  translateBetterAuthError,
+  type RequestTelegramOtpResult,
+} from "@/lib/auth-client"
 import { useAuthStore } from "@/stores/auth-store"
 
 type AuthCallbackOptions = {
@@ -20,101 +19,136 @@ type AuthCallbackOptions = {
 
 export function useLogin({ onSuccess }: AuthCallbackOptions = {}) {
   const queryClient = useQueryClient()
-  const base = loginMutation()
 
   return useMutation({
-    ...base,
-    onSuccess: (response) => {
-      useAuthStore.getState().setSession({
-        user: response.data.user,
-        accessToken: response.data.accessToken,
-        csrfToken: response.data.csrfToken,
+    mutationFn: async (input: { phone: string; password: string }) => {
+      const res = await authClient.signIn.phoneNumber({
+        phoneNumber: input.phone,
+        password: input.password,
       })
-      queryClient.setQueryData(getMeQueryKey(), {
-        success: true,
-        data: response.data.user,
-        requestId: response.requestId,
-      })
+
+      if (res.error) {
+        throw new Error(translateBetterAuthError(res.error))
+      }
+
+      const user = await syncAuthenticatedUser(queryClient)
+      if (!user) {
+        throw new Error("Не удалось загрузить профиль пользователя")
+      }
+
+      return user
+    },
+    onSuccess: () => {
+      invalidatePersonalizedContent(queryClient)
       toast.success("Вы успешно вошли в систему")
       onSuccess?.()
     },
     onError: (err) => {
-      toast.error(normalizeApiError(err).message)
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Не удалось выполнить вход. Попробуйте ещё раз."
+      )
     },
   })
 }
 
-export function useRegister({ onSuccess }: AuthCallbackOptions = {}) {
-  const queryClient = useQueryClient()
-  const base = registerMutation()
-
+export function useSocialLogin() {
   return useMutation({
-    ...base,
-    onSuccess: (response) => {
-      useAuthStore.getState().setSession({
-        user: response.data.user,
-        accessToken: response.data.accessToken,
-        csrfToken: response.data.csrfToken,
+    mutationFn: async (input: {
+      provider: "google" | "github"
+      redirect?: string
+    }) => {
+      const origin = window.location.origin
+      const callbackPath = input.redirect || "/account"
+      const res = await authClient.signIn.social({
+        provider: input.provider,
+        callbackURL: `${origin}${callbackPath}`,
+        errorCallbackURL: `${origin}/login`,
       })
-      queryClient.setQueryData(getMeQueryKey(), {
-        success: true,
-        data: response.data.user,
-        requestId: response.requestId,
-      })
-      toast.success("Аккаунт успешно создан")
-      onSuccess?.()
+
+      if (res.error) {
+        throw new Error(translateBetterAuthError(res.error))
+      }
+
+      return res.data
     },
     onError: (err) => {
-      toast.error(normalizeApiError(err).message)
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Не удалось начать вход через внешний сервис"
+      )
     },
   })
 }
 
 export function useRequestTelegramOtp() {
-  const base = requestTelegramOtpMutation()
   return useMutation({
-    ...base,
+    mutationFn: async (input: {
+      phone: string
+    }): Promise<RequestTelegramOtpResult> => {
+      const res = await authClient.telegramOtp.request({
+        phone: input.phone,
+      })
+
+      if (res.error || !res.data) {
+        throw new Error(translateBetterAuthError(res.error))
+      }
+
+      return res.data
+    },
     onError: (err) => {
-      toast.error(normalizeApiError(err).message)
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Не удалось отправить код в Telegram"
+      )
     },
   })
 }
 
 export function useVerifyTelegramOtp({ onSuccess }: AuthCallbackOptions = {}) {
   const queryClient = useQueryClient()
-  const base = verifyTelegramOtpMutation()
 
   return useMutation({
-    ...base,
-    onSuccess: (response) => {
-      useAuthStore.getState().setSession({
-        user: response.data.user,
-        accessToken: response.data.accessToken,
-        csrfToken: response.data.csrfToken,
+    mutationFn: async (input: { phone: string; code: string }) => {
+      const res = await authClient.telegramOtp.verify({
+        phone: input.phone,
+        code: input.code,
       })
-      queryClient.setQueryData(getMeQueryKey(), {
-        success: true,
-        data: response.data.user,
-        requestId: response.requestId,
-      })
+
+      if (res.error) {
+        throw new Error(translateBetterAuthError(res.error))
+      }
+
+      const user = await syncAuthenticatedUser(queryClient)
+      if (!user) {
+        throw new Error("Не удалось загрузить профиль пользователя")
+      }
+
+      return user
+    },
+    onSuccess: () => {
+      invalidatePersonalizedContent(queryClient)
       toast.success("Добро пожаловать в Tindy!")
       onSuccess?.()
     },
     onError: (err) => {
-      toast.error(normalizeApiError(err).message)
+      toast.error(
+        err instanceof Error ? err.message : "Не удалось проверить код"
+      )
     },
   })
 }
 
 export function useLogout({ onSuccess, onError }: AuthCallbackOptions = {}) {
   const queryClient = useQueryClient()
-  const base = logoutMutation()
 
   return useMutation({
     mutationFn: async () => {
       try {
-        await ensureCsrfToken()
-        return await base.mutationFn!({ body: {} }, {} as never)
+        await authClient.signOut()
       } finally {
         useAuthStore.getState().clearAuth()
       }
@@ -133,12 +167,12 @@ export function useLogout({ onSuccess, onError }: AuthCallbackOptions = {}) {
 
 export function useLogoutAll({ onSuccess, onError }: AuthCallbackOptions = {}) {
   const queryClient = useQueryClient()
-  const base = logoutAllMutation()
 
   return useMutation({
     mutationFn: async () => {
       try {
-        return await base.mutationFn!({}, {} as never)
+        await authClient.revokeSessions()
+        await authClient.signOut()
       } finally {
         useAuthStore.getState().clearAuth()
       }

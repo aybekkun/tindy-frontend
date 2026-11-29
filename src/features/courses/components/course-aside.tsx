@@ -46,27 +46,28 @@ export function CourseAside({
 
   return (
     <>
-      <div className="overflow-hidden rounded-3xl border border-border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card sm:rounded-3xl">
         <div className="p-2">
           <div className="relative aspect-video overflow-hidden rounded-2xl bg-inverse">
             <CourseCover
               thumbnailUrl={course.thumbnailUrl}
               title={course.title}
+              priority
             />
           </div>
         </div>
 
-        <div className="px-5 pt-3 pb-5">
+        <div className="px-4 pt-3 pb-5 sm:px-5 sm:pt-4 sm:pb-6">
           {course.hasAccess ? (
-            <p className="flex items-center gap-2.5 font-display text-2xl font-medium tracking-tight">
-              <span className="flex size-8 items-center justify-center rounded-full bg-success-soft text-success">
+            <p className="flex items-center gap-2.5 font-display text-xl font-medium tracking-tight sm:text-2xl">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
                 <LockOpen className="size-4" />
               </span>
-              Вечный доступ открыт
+              Курс доступен
             </p>
           ) : (
             <div className="flex flex-wrap items-baseline gap-2.5">
-              <p className="font-display text-3xl font-medium tracking-tight tabular-nums">
+              <p className="font-display text-2xl font-medium tracking-tight tabular-nums sm:text-3xl">
                 {formatUzs(payable)}
               </p>
               {discount !== null && (
@@ -160,7 +161,7 @@ export function CourseAside({
           </div>
         </div>
 
-        <dl className="divide-y divide-border border-t border-border text-sm">
+        <dl className="divide-y divide-border border-t border-border bg-secondary/35 text-sm">
           <MetaRow icon={<BookOpen />} label="Уроки">
             {course.totalLessonsCount > 0
               ? pluralize(course.totalLessonsCount, LESSON_FORMS)
@@ -174,8 +175,8 @@ export function CourseAside({
           <MetaRow icon={<UserCheck />} label="Преподаватель">
             {course.teacher.fullName}
           </MetaRow>
-          <MetaRow icon={<LockOpen />} label="Доступ">
-            Навсегда
+          <MetaRow icon={<Award />} label="Сертификат">
+            Именной сертификат
           </MetaRow>
         </dl>
       </div>
@@ -201,12 +202,12 @@ function MetaRow({
   children: ReactNode
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-      <dt className="flex items-center gap-2.5 text-muted-foreground [&_svg]:size-4">
+    <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5 sm:py-3.5">
+      <dt className="flex shrink-0 items-center gap-2.5 text-muted-foreground [&_svg]:size-4">
         {icon}
         {label}
       </dt>
-      <dd className="text-right font-medium">{children}</dd>
+      <dd className="min-w-0 truncate text-right font-medium">{children}</dd>
     </div>
   )
 }

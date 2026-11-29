@@ -1,21 +1,41 @@
-# React + TypeScript + Vite + shadcn/ui
+# Tindy — Student Frontend
 
-This is a template for a new Vite project with React, TypeScript, and shadcn/ui.
+Клиентское веб-приложение образовательной платформы **Tindy**: лендинг, каталог курсов, детальные страницы программ, плеер уроков, интерактивные тесты и проверка именных QR-сертификатов.
 
-## Adding components
+## Стек
 
-To add components to your app, run the following command:
+- **React 19** + **TypeScript** + **Vite**
+- **TanStack Router** (file-based routing, code splitting, route loaders)
+- **TanStack Query** + **Axios** (типизированный клиент из `openapi.public.json`)
+- **Tailwind CSS v4** + **shadcn/ui** (Radix UI)
+- **Better Auth** + **Zustand**
+
+## Локальный запуск
 
 ```bash
-npx shadcn@latest add button
+npm install
+npm run dev
 ```
 
-This will place the ui components in the `src/components` directory.
+Доступные команды:
 
-## Using components
+- `npm run dev` — запуск dev-сервера (Vite + proxy к API из `.env`)
+- `npm run typecheck` — проверка типов TypeScript
+- `npm run lint` — проверка ESLint
+- `npm run build` — production-сборка в `dist/`
+- `npm run api:generate:local` — перегенерация клиентских типов и хуков из OpenAPI-схемы публичных/студенческих эндпоинтов (`../backend/openapi.public.json`)
 
-To use the components in your app, import them as follows:
+---
 
-```tsx
-import { Button } from "@/components/ui/button"
-```
+## Лицензия и авторство / License & Attribution
+
+Исходный код этого приложения распространяется на условиях лицензии **GNU Affero General Public License v3.0 (AGPL-3.0)** — полный текст приведён в файле [LICENSE](./LICENSE).
+
+Дизайн-система, структура клиентского интерфейса и отдельные UI-паттерны основаны на оригинальном открытом проекте команды **TeaCoder**:
+
+- **Оригинальный репозиторий:** https://github.com/teacoder-team/web (лицензия GNU AGPL-3.0)
+- **Сайт разработчика:** https://teacoder.ru/
+
+### Сторонние ресурсы
+
+- **Шрифты:** `Geist`, `Onest`, `EB Garamond`, `Inter` (`@fontsource-variable/inter`) распространяются их авторами по лицензии **SIL Open Font License 1.1 (OFL-1.1)** (см. файлы `OFL.txt` в `src/assets/fonts/`).

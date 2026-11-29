@@ -9,7 +9,7 @@ export {
   useLogin,
   useLogout,
   useLogoutAll,
-  useRegister,
   useRequestTelegramOtp,
+  useSocialLogin,
   useVerifyTelegramOtp,
 } from "./use-auth-mutations"

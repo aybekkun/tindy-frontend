@@ -41,13 +41,13 @@ export function AccountShell({
   const pathname = useRouterState({ select: (s) => s.location.pathname })
 
   return (
-    <div className="flex min-h-svh flex-col bg-background">
+    <div className="flex min-h-svh flex-col overflow-x-clip bg-stone-100 dark:bg-background">
       <PublicHeader />
 
-      <div className="page-container flex-1 py-8 sm:py-12">
-        <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
-          <aside className="space-y-6">
-            <div className="flex items-center gap-3 rounded-3xl border border-border bg-card p-5">
+      <div className="page-container flex-1 py-6 sm:py-10 lg:py-12">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
+          <aside className="min-w-0 space-y-4 lg:space-y-6">
+            <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-card sm:rounded-3xl sm:p-5">
               <UserAvatar
                 fullName={user.fullName}
                 phone={user.phone}
@@ -60,12 +60,15 @@ export function AccountShell({
                   {user.fullName || "Ученик Tindy"}
                 </p>
                 <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
-                  {formatPhone(user.phone)}
+                  {user.phone ? formatPhone(user.phone) : (user.email ?? "—")}
                 </p>
               </div>
             </div>
 
-            <nav aria-label="Меню кабинета" className="flex flex-col gap-1">
+            <nav
+              aria-label="Меню кабинета"
+              className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0"
+            >
               {NAV_ITEMS.map((item) => {
                 const active = item.exact
                   ? pathname === item.to
@@ -75,7 +78,7 @@ export function AccountShell({
                     key={item.to}
                     to={item.to}
                     className={cn(
-                      "flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium transition-colors",
+                      "flex shrink-0 items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors",
                       active
                         ? "bg-brand-soft text-brand"
                         : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
@@ -89,7 +92,9 @@ export function AccountShell({
             </nav>
           </aside>
 
-          <main className="min-w-0">{children}</main>
+          <main id="main-content" className="min-w-0">
+            {children}
+          </main>
         </div>
       </div>
 

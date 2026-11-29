@@ -1,0 +1,17 @@
+{
+  "name": "Tindy — Образовательная платформа",
+  "short_name": "Tindy",
+  "description": "Онлайн-курсы с видеоуроками, материалами, интерактивными тестами и именными QR-сертификатами.",
+  "lang": "ru",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,8 +1,7 @@
-// Базовые типы и контракты API, сгенерированные из OpenAPI-схемы бэкенда (@hey-api/openapi-ts)
+// Базовые типы и контракты API, сгенерированные из публичной OpenAPI-схемы (@hey-api/openapi-ts)
 
 export type {
   ApiErrorResponse,
-  AuthResult,
   CertificateDto,
   CertificateVerifyDto,
   CourseDetailDto,
@@ -10,15 +9,9 @@ export type {
   CourseProgramLessonDto,
   CourseProgressDto,
   CourseSectionDto,
-  CreateTodoInput,
-  CsrfTokenResult,
   CursorPaginationMeta,
-  DeleteTodoResult,
   EditorJsBlock,
   EditorJsDocument,
-  EditorJsQuizOption,
-  EditorJsQuizQuestionData,
-  FileAttachment,
   HealthStatus,
   LandingCourseSummary,
   LandingPageDto,
@@ -27,33 +20,26 @@ export type {
   LessonAttachmentDto,
   LessonDetailDto,
   LessonQuizStudentDto,
-  ListTodosData,
-  ListTodosResponse,
+  LessonStudyStateDto,
   LivenessStatus,
-  LoginInput,
   MessageResult,
   OffsetPaginationMeta,
   PaginationMeta,
   QuizAttemptDto,
   QuizResultBreakdownItem,
   ReadinessStatus,
-  RegisterInput,
-  RequestTelegramOtpInput,
-  RequestTelegramOtpResult,
   SessionDto,
   SiteSettingsDto,
   SubmitQuizAttemptInput,
   TeacherPublicDto,
-  TodoDto as Todo,
-  TokenRefreshResult,
+  UpdateLessonStudyStateInput,
   UpdateMyProfileInput,
-  UpdateTodoInput,
   UserDto as User,
-  VerifyTelegramOtpInput,
 } from "@/lib/api/generated/types.gen"
 
+export type { RequestTelegramOtpResult } from "@/lib/auth-client"
+
 import type {
-  ListTodosData,
   OffsetPaginationMeta,
   PaginationMeta,
   UserDto,
@@ -72,15 +58,9 @@ export const ROLES = {
   STUDENT: "STUDENT",
 } as const
 
+export type EditorJsQuizOption = {
+  id: string
+  text: string
+}
+
 export type Role = UserDto["role"]
-
-export const TODO_SORTABLE_FIELDS = [
-  "createdAt",
-  "updatedAt",
-  "title",
-  "isCompleted",
-] as const
-
-export type TodoSortableField = (typeof TODO_SORTABLE_FIELDS)[number]
-
-export type GetTodosParams = NonNullable<ListTodosData["query"]>

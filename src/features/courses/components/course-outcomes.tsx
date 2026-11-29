@@ -8,11 +8,11 @@ export function CourseOutcomes({ outcomes }: CourseOutcomesProps) {
   if (outcomes.length === 0) return null
 
   return (
-    <section className="mt-12">
+    <section className="mt-9 sm:mt-12">
       <h2 className="font-display text-display-md font-medium">
         Чему ты научишься
       </h2>
-      <ul className="mt-6 grid gap-x-8 gap-y-5 rounded-3xl border border-border bg-card p-6 sm:grid-cols-2 sm:p-8">
+      <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3.5 rounded-2xl border border-border bg-card p-4 shadow-card sm:mt-6 sm:grid-cols-2 sm:p-7">
         {outcomes.map((outcome, index) => (
           <li key={index} className="flex items-start gap-3">
             <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">

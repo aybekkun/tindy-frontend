@@ -39,14 +39,33 @@ export function LessonAttachments({
       link.remove()
       setTimeout(() => URL.revokeObjectURL(blobUrl), 10_000)
     } catch (err) {
-      toast.error(normalizeApiError(err).message)
+      let parsedErr: unknown = err
+      if (
+        typeof err === "object" &&
+        err !== null &&
+        "response" in err &&
+        (err as { response?: { data?: unknown } }).response?.data instanceof Blob
+      ) {
+        try {
+          const text = await (
+            (err as { response: { data: Blob } }).response.data
+          ).text()
+          const json = JSON.parse(text) as { error?: { message?: string } }
+          if (json?.error?.message) {
+            parsedErr = new Error(json.error.message)
+          }
+        } catch {
+          // fall back to normalizeApiError(err)
+        }
+      }
+      toast.error(normalizeApiError(parsedErr).message)
     } finally {
       setDownloadingId(null)
     }
   }
 
   return (
-    <section className="rounded-3xl border border-border bg-card p-5 sm:p-6">
+    <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <h2 className="flex items-center gap-2 font-display text-lg font-medium">
         <Paperclip className="size-4 text-brand" />
         Материалы к уроку
@@ -56,10 +75,10 @@ export function LessonAttachments({
           const isDownloading = downloadingId === att.id
 
           return (
-            <li key={att.id} className="py-2 first:pt-0 last:pb-0">
-              <div className="flex items-center justify-between gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-secondary/40">
+            <li key={att.id} className="py-2.5 first:pt-0 last:pb-0">
+              <div className="flex items-center justify-between gap-2.5 rounded-lg px-2 py-2 transition-colors hover:bg-secondary/40 sm:gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
                     <FileText className="size-4" />
                   </span>
                   <div className="min-w-0">

@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react"
 import { cn } from "cn"
-import { useReducedMotion } from "framer-motion"
-
 import { useCanHover } from "@/hooks/use-hover-device"
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 
 interface SquaresProps {
   direction?: "right" | "left" | "up" | "down" | "diagonal"

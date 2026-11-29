@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 
 import { CourseCard } from "@/components/shared/course-card"
+import { Seo } from "@/components/shared/seo"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getMyLearningOverviewOptions } from "@/lib/api/generated/@tanstack/react-query.gen"
@@ -23,16 +24,22 @@ function AccountOverviewPage() {
 
   return (
     <div className="space-y-8">
+      <Seo title="Моё обучение" noIndex />
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-display-lg font-medium">
             Моё обучение
           </h1>
           <p className="mt-2 max-w-xl text-muted-foreground">
-            Все курсы, к которым тебе открыт доступ, доступны здесь навсегда.
+            Все курсы, к которым тебе открыт доступ, твой прогресс и именные
+            сертификаты собраны здесь.
           </p>
         </div>
-        <Button variant="outline" asChild>
+        <Button
+          variant="outline"
+          className="w-full sm:w-auto sm:shrink-0"
+          asChild
+        >
           <Link to="/courses">
             Каталог курсов
             <ArrowRight />
@@ -42,12 +49,12 @@ function AccountOverviewPage() {
 
       {overviewQuery.isPending ? (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-24 rounded-2xl" />
             ))}
           </div>
-          <div className="grid gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {Array.from({ length: 2 }).map((_, i) => (
               <Skeleton key={i} className="h-72 rounded-2xl" />
             ))}
@@ -55,7 +62,7 @@ function AccountOverviewPage() {
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <StatCard
               icon={<BookOpen className="size-4 text-brand" />}
               label="Доступных курсов"
@@ -88,7 +95,7 @@ function AccountOverviewPage() {
                 </p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
                   Выбери курс в каталоге и свяжись с нами по телефону или в
-                  Telegram — администратор откроет тебе вечный доступ.
+                  Telegram — мы откроем тебе доступ к обучению.
                 </p>
                 <Button className="mt-6" asChild>
                   <Link to="/courses">
@@ -98,7 +105,7 @@ function AccountOverviewPage() {
                 </Button>
               </div>
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 {overview.courses.map((course) => (
                   <CourseCard key={course.id} course={course} />
                 ))}
@@ -121,14 +128,14 @@ function StatCard({
   value: number
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5">
-      <div className="flex items-center justify-between">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
+      <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-muted-foreground">
           {label}
         </span>
         {icon}
       </div>
-      <p className="mt-3 font-display text-3xl font-medium tabular-nums">
+      <p className="mt-2.5 font-display text-2xl font-medium tabular-nums sm:mt-3 sm:text-3xl">
         {value}
       </p>
     </div>

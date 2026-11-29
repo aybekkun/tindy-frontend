@@ -13,6 +13,7 @@ import {
   Sun,
 } from "lucide-react"
 
+import { AccessibilityMenu } from "@/components/shared/accessibility-menu"
 import { Logo } from "@/components/shared/logo"
 import { UserAccountMenu } from "@/components/shared/user-account-menu"
 import { UserAvatar } from "@/components/shared/user-avatar"
@@ -105,7 +106,8 @@ export function PublicHeader() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <AccessibilityMenu />
             <Button
               variant="ghost"
               size="icon"
@@ -123,7 +125,7 @@ export function PublicHeader() {
             ) : (
               <div className="hidden items-center gap-2 md:flex">
                 <Button size="sm" asChild>
-                  <Link to="/login">Войти по Telegram</Link>
+                  <Link to="/login">Войти</Link>
                 </Button>
               </div>
             )}
@@ -172,7 +174,7 @@ export function PublicHeader() {
                         {user.fullName || "Ученик Tindy"}
                       </p>
                       <p className="truncate font-mono text-xs text-muted-foreground">
-                        {formatPhone(user.phone)}
+                        {user.phone ? formatPhone(user.phone) : (user.email ?? "—")}
                       </p>
                     </div>
                   </div>
@@ -238,7 +240,7 @@ export function PublicHeader() {
                       asChild
                       onClick={() => setMobileOpen(false)}
                     >
-                      <Link to="/login">Войти через Telegram</Link>
+                      <Link to="/login">Войти</Link>
                     </Button>
                   )}
                 </nav>

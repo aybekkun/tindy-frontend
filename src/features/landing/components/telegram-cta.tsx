@@ -16,30 +16,44 @@ export function TelegramCta({ settings }: TelegramCtaProps) {
 
   return (
     <section className="frame-container pb-3 sm:pb-5">
-      <div className="relative isolate flex flex-col items-center overflow-hidden rounded-[1.75rem] border border-inverse-foreground/10 bg-inverse px-6 py-20 text-center text-inverse-foreground sm:py-28">
+      <div className="relative isolate overflow-hidden rounded-2xl border border-inverse-foreground/10 bg-inverse px-5 py-9 text-inverse-foreground sm:rounded-[1.75rem] sm:px-12 sm:py-16 lg:px-16">
         <Aurora className="opacity-80" />
         <Particles />
 
-        <BlurFade className="flex flex-col items-center">
-          <span className="flex size-14 items-center justify-center rounded-full border border-inverse-foreground/15 bg-inverse-foreground/8">
-            <Send className="size-6 text-highlight" />
-          </span>
-          <h2 className="mt-8 max-w-3xl font-display text-display-xl font-medium">
-            Быстрый вход и поддержка{" "}
-            <span className="text-highlight">в Telegram</span>.
-          </h2>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-inverse-foreground/75 sm:text-lg">
-            Авторизуйся в пару кликов через Telegram-бота @tindy_auth_bot или
-            свяжись с нами для открытия доступа к любому курсу.
-          </p>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Button size="xl" variant="highlight" asChild>
+        <BlurFade className="grid w-full grid-cols-1 items-center gap-8 text-left lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 max-w-2xl">
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-inverse-foreground/15 bg-inverse-foreground/8">
+                <Send className="size-5 text-highlight" />
+              </span>
+              <h2 className="font-display text-display-lg font-semibold">
+                Старт за 10 секунд через Telegram.
+              </h2>
+            </div>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-inverse-foreground/75 sm:mt-4 sm:text-lg">
+              Никаких длинных анкет: входи в один клик через @tindy_auth_bot
+              или напиши нам, чтобы подобрать программу под твой уровень.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
+            <Button
+              size="xl"
+              variant="highlight"
+              className="w-full sm:w-auto"
+              asChild
+            >
               <Link to="/login">
                 Войти через Telegram
                 <ArrowRight />
               </Link>
             </Button>
-            <Button size="xl" variant="glass" asChild>
+            <Button
+              size="xl"
+              variant="glass"
+              className="w-full sm:w-auto"
+              asChild
+            >
               <a href={phoneHref}>
                 <Phone />
                 {settings.supportPhone}

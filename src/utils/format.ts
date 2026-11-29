@@ -64,7 +64,8 @@ export function formatFileSize(bytes?: number): string {
   return `${mb.toFixed(1)} МБ`
 }
 
-export function formatPhone(phone: string): string {
+export function formatPhone(phone?: string | null): string {
+  if (!phone) return "—"
   const match = phone.match(/^\+998(\d{2})(\d{3})(\d{2})(\d{2})$/)
   if (!match) return phone
   return `+998 ${match[1]} ${match[2]}-${match[3]}-${match[4]}`
@@ -142,5 +143,54 @@ export function extractYoutubeId(url: string | null | undefined): string | null 
     return null
   } catch {
     return null
+  }
+}
+
+export function formatDurationClock(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds))
+  const hours = Math.floor(safe / 3600)
+  const minutes = Math.floor((safe % 3600) / 60)
+  const seconds = safe % 60
+  const mm = String(minutes).padStart(2, "0")
+  const ss = String(seconds).padStart(2, "0")
+  if (hours > 0) {
+    return `${hours}:${mm}:${ss}`
+  }
+  return `${mm}:${ss}`
+}
+
+export function parseDurationClock(label: string): number | null {
+  const match = label.trim().match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/)
+  if (!match) return null
+  const hours = match[1] ? Number(match[1]) : 0
+  const minutes = Number(match[2])
+  const seconds = Number(match[3])
+  if (
+    !Number.isFinite(hours) ||
+    !Number.isFinite(minutes) ||
+    !Number.isFinite(seconds) ||
+    minutes >= 60 ||
+    seconds >= 60
+  ) {
+    return null
+  }
+  return hours * 3600 + minutes * 60 + seconds
+}
+
+export function buildTelegramSupportUrl(
+  rawTelegramUrl: string,
+  prefillText?: string
+): string {
+  const base = rawTelegramUrl.trim() || "https://t.me/tindy_support"
+  if (!prefillText?.trim()) return base
+
+  try {
+    const url = new URL(base)
+    const isInvite = url.pathname.startsWith("/+") || url.pathname.startsWith("/joinchat")
+    if (isInvite) return base
+    url.searchParams.set("text", prefillText.trim())
+    return url.toString()
+  } catch {
+    return base
   }
 }

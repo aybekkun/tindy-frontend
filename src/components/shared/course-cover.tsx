@@ -5,6 +5,7 @@ import { resolveAssetUrl } from "@/config/env"
 interface CourseCoverProps {
   thumbnailUrl?: string | null
   title: string
+  priority?: boolean
   className?: string
   imageClassName?: string
 }
@@ -15,6 +16,7 @@ interface CourseCoverProps {
 export function CourseCover({
   thumbnailUrl,
   title,
+  priority = false,
   className,
   imageClassName,
 }: CourseCoverProps) {
@@ -23,7 +25,9 @@ export function CourseCover({
       <img
         src={resolveAssetUrl(thumbnailUrl)}
         alt={title}
-        loading="lazy"
+        loading={priority ? "eager" : "lazy"}
+        decoding={priority ? "sync" : "async"}
+        fetchPriority={priority ? "high" : undefined}
         className={cn("h-full w-full object-cover", imageClassName)}
       />
     )

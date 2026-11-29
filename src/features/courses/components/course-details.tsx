@@ -33,7 +33,7 @@ export function CourseDetails({ course }: CourseDetailsProps) {
     flatLessons.find((l) => l.isFreePreview && !l.isLocked) ?? null
 
   return (
-    <main className="page-container pt-6 pb-24 sm:pt-10 sm:pb-32">
+    <main className="page-container pt-4 pb-16 sm:pt-10 sm:pb-28">
       <nav
         aria-label="Навигация"
         className="flex items-center gap-1.5 text-sm text-muted-foreground"
@@ -48,7 +48,7 @@ export function CourseDetails({ course }: CourseDetailsProps) {
         <span className="truncate text-foreground">{course.title}</span>
       </nav>
 
-      <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-12">
+      <div className="mt-5 grid grid-cols-1 gap-6 sm:mt-6 sm:gap-8 lg:mt-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-12">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <CourseAside
             course={course}
@@ -60,29 +60,29 @@ export function CourseDetails({ course }: CourseDetailsProps) {
         <div className="min-w-0">
           {course.status === "DELETED" || course.status === "ARCHIVED" ? (
             <div className="mb-5 rounded-2xl border border-border bg-secondary/70 px-4 py-3 text-sm text-muted-foreground">
-              Курс скрыт из общего каталога, но ваш доступ к урокам и файлам
-              сохранён навсегда.
+              Курс скрыт из общего каталога, но твой доступ к урокам и
+              материалам сохранён.
             </div>
           ) : null}
 
-          <h1 className="font-serif text-display-xl font-medium tracking-[-0.02em]">
+          <h1 className="font-display text-[1.75rem] leading-[1.12] font-semibold tracking-tight break-words sm:text-display-xl">
             {course.title}
           </h1>
 
           {course.shortDescription && (
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-xl">
               {course.shortDescription}
             </p>
           )}
 
-          <div className="mt-6 flex items-center gap-3">
+          <div className="mt-5 flex w-full items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-card sm:mt-6 sm:inline-flex sm:w-auto">
             <UserAvatar
               fullName={course.teacher.fullName}
               avatarUrl={course.teacher.avatarUrl}
               size="md"
               className="shrink-0"
             />
-            <div>
+            <div className="min-w-0">
               <p className="text-sm font-medium">{course.teacher.fullName}</p>
               {course.teacher.bio && (
                 <p className="line-clamp-1 text-xs text-muted-foreground">
@@ -95,7 +95,7 @@ export function CourseDetails({ course }: CourseDetailsProps) {
           <CourseOutcomes outcomes={course.learningOutcomes} />
 
           {course.fullDescriptionHtml && (
-            <section className="mt-12">
+            <section className="mt-9 sm:mt-12">
               <h2 className="font-display text-display-md font-medium">
                 О курсе
               </h2>
@@ -105,17 +105,18 @@ export function CourseDetails({ course }: CourseDetailsProps) {
             </section>
           )}
 
-          <section className="mt-12">
+          <section className="mt-9 sm:mt-12">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
               <h2 className="font-display text-display-md font-medium">
                 Программа курса
               </h2>
               {flatLessons.length > 0 && (
-                <p className="text-sm text-muted-foreground">
-                  {pluralize(flatLessons.length, LESSON_FORMS)}
-                  {course.sections.length > 0 &&
-                    ` · ${pluralize(course.sections.length, SECTION_FORMS)}`}
-                </p>
+                <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <span>{pluralize(flatLessons.length, LESSON_FORMS)}</span>
+                  {course.sections.length > 0 && (
+                    <span>{pluralize(course.sections.length, SECTION_FORMS)}</span>
+                  )}
+                </div>
               )}
             </div>
 

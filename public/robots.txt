@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /courses
+Allow: /certificates/verify/
+Disallow: /account
+Disallow: /login
+Disallow: /register
+Disallow: /lesson/
+Disallow: /api/
+
+Sitemap: /sitemap.xml

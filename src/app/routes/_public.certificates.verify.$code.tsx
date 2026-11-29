@@ -2,8 +2,10 @@ import { useQuery } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { ShieldAlert, ShieldCheck } from "lucide-react"
 
+import { Seo } from "@/components/shared/seo"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { resolveSiteUrl } from "@/config/env"
 import { CertificateCard } from "@/features/certificates/components/certificate-card"
 import { verifyCertificateOptions } from "@/lib/api/generated/@tanstack/react-query.gen"
 import { normalizeApiError } from "@/lib/api-client"
@@ -23,6 +25,7 @@ function VerifyCertificatePage() {
   if (verifyQuery.isPending) {
     return (
       <div className="page-container py-16">
+        <Seo title="Проверка сертификата" noIndex />
         <Skeleton className="mx-auto h-72 max-w-3xl rounded-3xl" />
       </div>
     )
@@ -34,6 +37,7 @@ function VerifyCertificatePage() {
     const err = normalizeApiError(verifyQuery.error)
     return (
       <main className="page-container py-20">
+        <Seo title="Сертификат не найден" noIndex />
         <div className="mx-auto max-w-lg rounded-3xl border border-destructive/30 bg-card p-8 text-center">
           <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-destructive-soft text-destructive">
             <ShieldAlert className="size-6" />
@@ -51,15 +55,34 @@ function VerifyCertificatePage() {
   }
 
   return (
-    <main className="page-container py-12 sm:py-16">
+    <main className="page-container py-8 sm:py-16">
+      <Seo
+        title={`Сертификат: ${certificate.studentFullName} — ${certificate.courseTitle}`}
+        description={`Подтверждение подлинности именного сертификата № ${certificate.code} по курсу «${certificate.courseTitle}» на платформе Tindy.`}
+        canonicalPath={`/certificates/verify/${certificate.code}`}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "EducationalOccupationalCredential",
+          name: `Сертификат о завершении курса «${certificate.courseTitle}»`,
+          credentialCategory: "certificate",
+          identifier: certificate.code,
+          dateCreated: certificate.issuedAt,
+          url: resolveSiteUrl(`/certificates/verify/${certificate.code}`),
+          recognizedBy: {
+            "@type": "EducationalOrganization",
+            name: "Tindy",
+            url: resolveSiteUrl("/"),
+          },
+        }}
+      />
       <div className="mx-auto max-w-3xl space-y-6">
-        <div className="flex items-center gap-3 rounded-2xl border border-success/30 bg-success-soft/50 px-5 py-4">
-          <ShieldCheck className="size-6 shrink-0 text-success" />
-          <div>
+        <div className="flex items-start gap-3 rounded-2xl border border-success/30 bg-success-soft/50 px-4 py-3.5 sm:items-center sm:px-5 sm:py-4">
+          <ShieldCheck className="mt-0.5 size-6 shrink-0 text-success sm:mt-0" />
+          <div className="min-w-0">
             <p className="font-display font-medium text-foreground">
               Сертификат подлинный и подтверждён платформой Tindy
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs break-all text-muted-foreground">
               Код верификации: {certificate.code}
             </p>
           </div>
@@ -73,7 +96,7 @@ function VerifyCertificatePage() {
               to="/courses/$slug"
               params={{ slug: certificate.courseSlug }}
             >
-              Открыть страницу курса «{certificate.courseTitle}»
+              Открыть страницу курса
             </Link>
           </Button>
         </div>

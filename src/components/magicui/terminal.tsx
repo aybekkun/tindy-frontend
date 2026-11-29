@@ -11,7 +11,9 @@ import {
   type ReactNode,
 } from "react"
 import { cn } from "cn"
-import { motion, useInView, useReducedMotion } from "framer-motion"
+import { m, useInView } from "framer-motion"
+
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 
 interface SequenceContextValue {
   activeIndex: number
@@ -177,13 +179,13 @@ export function AnimatedSpan({
   }
 
   return (
-    <motion.span
+    <m.span
       initial={{ opacity: 0, y: -4 }}
       animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: -4 }}
       transition={{ duration: 0.25 }}
       className={cn("block", className)}
     >
       {children}
-    </motion.span>
+    </m.span>
   )
 }

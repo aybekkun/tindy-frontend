@@ -10,14 +10,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { getSiteSettingsOptions } from "@/lib/api/generated/@tanstack/react-query.gen"
-import { formatUzs } from "@/utils/format"
+import { buildTelegramSupportUrl, formatUzs } from "@/utils/format"
 
 interface ContactPurchaseDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   courseTitle: string
-  price: number
-  discountPrice: number | null
+  price?: number | null
+  discountPrice?: number | null
 }
 
 export function ContactPurchaseDialog({
@@ -35,9 +35,21 @@ export function ContactPurchaseDialog({
   const settings = settingsQuery.data?.data
   const supportPhone = settings?.supportPhone ?? "+998 90 123 45 67"
   const supportTelegram = settings?.supportTelegram ?? "https://t.me/tindy_support"
-  const payable =
-    discountPrice !== null && discountPrice < price ? discountPrice : price
+  const hasPrice = typeof price === "number" && Number.isFinite(price)
+  const hasDiscount =
+    hasPrice &&
+    typeof discountPrice === "number" &&
+    discountPrice < price
+  const payable = hasPrice
+    ? hasDiscount && typeof discountPrice === "number"
+      ? discountPrice
+      : price
+    : null
   const phoneHref = `tel:${supportPhone.replace(/[^\d+]/g, "")}`
+  const telegramHref = buildTelegramSupportUrl(
+    supportTelegram,
+    `Привет! Хочу открыть доступ к курсу «${courseTitle}» на Tindy.`
+  )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -51,28 +63,30 @@ export function ContactPurchaseDialog({
             {courseTitle}
           </DialogTitle>
           <DialogDescription className="text-sm leading-relaxed">
-            Позвоните нам или напишите в Telegram, чтобы получить вечный доступ
-            ко всем урокам, файлам и тестам курса.
+            Позвони нам или напиши в Telegram, чтобы открыть полный доступ ко
+            всем урокам, материалам и тестам курса.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-2xl border border-border bg-secondary/50 p-4">
-          <p className="text-xs text-muted-foreground">Стоимость курса</p>
-          <div className="mt-1 flex items-baseline gap-2.5">
-            <span className="font-display text-2xl font-medium tabular-nums">
-              {formatUzs(payable)}
-            </span>
-            {discountPrice !== null && discountPrice < price && (
-              <s className="text-sm text-muted-foreground tabular-nums">
-                {formatUzs(price)}
-              </s>
-            )}
+        {payable !== null && hasPrice && (
+          <div className="rounded-2xl border border-border bg-secondary/50 p-4">
+            <p className="text-xs text-muted-foreground">Стоимость курса</p>
+            <div className="mt-1 flex items-baseline gap-2.5">
+              <span className="font-display text-2xl font-medium tabular-nums">
+                {formatUzs(payable)}
+              </span>
+              {hasDiscount && (
+                <s className="text-sm text-muted-foreground tabular-nums">
+                  {formatUzs(price)}
+                </s>
+              )}
+            </div>
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-success">
+              <CheckCircle2 className="size-3.5 shrink-0" />
+              После прохождения курса ты получишь именной сертификат
+            </p>
           </div>
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-success">
-            <CheckCircle2 className="size-3.5 shrink-0" />
-            После открытия доступ сохраняется навсегда
-          </p>
-        </div>
+        )}
 
         <div className="flex flex-col gap-2.5">
           <Button size="lg" className="w-full" asChild>
@@ -83,7 +97,7 @@ export function ContactPurchaseDialog({
           </Button>
           <Button size="lg" variant="outline" className="w-full" asChild>
             <a
-              href={supportTelegram}
+              href={telegramHref}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -94,7 +108,7 @@ export function ContactPurchaseDialog({
         </div>
 
         <p className="text-center text-xs text-muted-foreground">
-          Онлайн-оплата через Payme скоро появится. Доступ открывает
+          Онлайн-оплата через Payme скоро появится. Сейчас доступ открывает
           администратор сразу после обращения.
         </p>
       </DialogContent>

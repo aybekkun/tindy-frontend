@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react"
 import { cn } from "cn"
-import { useReducedMotion } from "framer-motion"
-
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useReducedMotion } from "@/hooks/use-reduced-motion"
 
 interface ParticlesProps {
   className?: string
