@@ -2,13 +2,15 @@ import { AlertTriangleIcon, RotateCwIcon } from "lucide-react"
 import type { FallbackProps } from "react-error-boundary"
 
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/hooks/use-translation"
 
 export function MainErrorFallback({
   error,
   resetErrorBoundary,
 }: FallbackProps) {
+  const { t } = useTranslation()
   const message =
-    error instanceof Error ? error.message : "Произошла непредвиденная ошибка"
+    error instanceof Error ? error.message : t("fallback.defaultMessage")
 
   return (
     <div
@@ -19,16 +21,16 @@ export function MainErrorFallback({
         <AlertTriangleIcon className="size-6" />
       </div>
       <div className="max-w-md space-y-1">
-        <h1 className="text-xl font-semibold">Что-то пошло не так</h1>
+        <h1 className="text-xl font-semibold">{t("fallback.title")}</h1>
         <p className="text-sm text-muted-foreground">{message}</p>
       </div>
       <div className="flex items-center gap-2">
         <Button onClick={() => resetErrorBoundary()} variant="outline">
           <RotateCwIcon />
-          Попробовать снова
+          {t("fallback.tryAgain")}
         </Button>
         <Button onClick={() => window.location.assign("/")}>
-          Обновить страницу
+          {t("fallback.reloadPage")}
         </Button>
       </div>
     </div>

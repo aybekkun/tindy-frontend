@@ -7,6 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { useTranslation } from "@/hooks/use-translation"
 
 export type PopconfirmProps = {
   title: string
@@ -25,13 +26,16 @@ export type PopconfirmProps = {
 export function Popconfirm({
   title,
   description,
-  confirmLabel = "Удалить",
-  cancelLabel = "Отмена",
+  confirmLabel,
+  cancelLabel,
   variant = "destructive",
   isPending = false,
   onConfirm,
   children,
 }: PopconfirmProps) {
+  const { t } = useTranslation()
+  const resolvedConfirmLabel = confirmLabel ?? t("common.delete")
+  const resolvedCancelLabel = cancelLabel ?? t("common.cancel")
   const [open, setOpen] = React.useState(false)
   const [submitting, setSubmitting] = React.useState(false)
   const busy = isPending || submitting
@@ -71,7 +75,7 @@ export function Popconfirm({
             disabled={busy}
             onClick={() => setOpen(false)}
           >
-            {cancelLabel}
+            {resolvedCancelLabel}
           </Button>
           <Button
             type="button"
@@ -81,7 +85,7 @@ export function Popconfirm({
             onClick={() => void handleConfirm()}
           >
             {busy ? <Loader2Icon className="animate-spin" /> : null}
-            {confirmLabel}
+            {resolvedConfirmLabel}
           </Button>
         </div>
       </PopoverContent>

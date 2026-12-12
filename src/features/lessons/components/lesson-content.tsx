@@ -13,6 +13,7 @@ import { AccessibilityMenu } from "@/components/shared/accessibility-menu"
 import { ContactPurchaseDialog } from "@/components/shared/contact-purchase-dialog"
 import { EditorJsQuizPlayer } from "@/components/shared/editorjs-quiz-player"
 import { IssueCertificateModal } from "@/components/shared/issue-certificate-modal"
+import { LanguageSwitcher } from "@/components/shared/language-switcher"
 import { Logo } from "@/components/shared/logo"
 import { RichTextViewer } from "@/components/shared/rich-text-viewer"
 import { Seo } from "@/components/shared/seo"
@@ -27,6 +28,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useLesson, useUpdateLessonStudyState } from "@/features/lessons/api"
+import { useTranslation } from "@/hooks/use-translation"
 import { ApiError } from "@/lib/api-client"
 import { useAuthStore } from "@/stores/auth-store"
 import type { LessonDetailDto } from "@/types/api"
@@ -36,6 +38,7 @@ import { LessonNavigation } from "./lesson-navigation"
 import { LessonSidebar } from "./lesson-sidebar"
 
 export function LessonContent({ id }: { id: string }) {
+  const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const { theme, setTheme } = useTheme()
   const [purchaseOpen, setPurchaseOpen] = useState(false)
@@ -54,7 +57,7 @@ export function LessonContent({ id }: { id: string }) {
   if (lessonQuery.isPending) {
     return (
       <div className="min-h-svh bg-stone-100 dark:bg-background">
-        <Seo title="Загрузка урока" noIndex />
+        <Seo title={t("lesson.loadingTitle")} noIndex />
         <header className="flex h-16 items-center border-b border-border px-4">
           <Skeleton className="h-5 w-40" />
         </header>
@@ -72,37 +75,38 @@ export function LessonContent({ id }: { id: string }) {
 
     const heading =
       status === 401
-        ? "Войди в аккаунт"
+        ? t("lesson.err401Title")
         : status === 403
-          ? "Урок пока закрыт"
-          : "Урок не найден"
+          ? t("lesson.err403Title")
+          : t("lesson.err404Title")
 
     const description =
       status === 401
-        ? "Чтобы открыть этот урок, войди в свой аккаунт через Telegram."
+        ? t("lesson.err401Desc")
         : status === 403
-          ? "Этот урок входит в полную версию курса. Напиши или позвони нам — мы откроем тебе доступ."
-          : "Возможно, урок был перемещён или удалён. Загляни в каталог, чтобы выбрать другой курс."
+          ? t("lesson.err403Desc")
+          : t("lesson.err404Desc")
 
     return (
       <div className="flex min-h-svh flex-col bg-stone-100 dark:bg-background">
-        <Seo title="Доступ к уроку" noIndex />
+        <Seo title={t("lesson.accessTitle")} noIndex />
         <header className="flex h-16 items-center justify-between gap-2 border-b border-border bg-card px-4 sm:px-6">
           <Link
             to="/"
             className="flex items-center gap-2 font-display text-lg font-semibold"
           >
             <Logo className="h-7 w-auto" />
-            Tindy
+            {t("common.brand")}
           </Link>
           <div className="flex items-center gap-1.5">
+            <LanguageSwitcher />
             <AccessibilityMenu />
             <Button
               type="button"
               variant="ghost"
               size="icon"
               onClick={toggleTheme}
-              aria-label="Переключить тему"
+              aria-label={t("common.toggleTheme")}
               className="text-muted-foreground hover:text-foreground"
             >
               {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
@@ -125,17 +129,17 @@ export function LessonContent({ id }: { id: string }) {
               {status === 401 && !user ? (
                 <Button asChild>
                   <Link to="/login" search={{ redirect: `/lesson/${id}` }}>
-                    Войти через Telegram
+                    {t("common.loginTelegram")}
                   </Link>
                 </Button>
               ) : status === 403 ? (
                 <Button onClick={() => setPurchaseOpen(true)}>
                   <Phone />
-                  Открыть доступ к курсу
+                  {t("lesson.openCourseAccess")}
                 </Button>
               ) : null}
               <Button variant="outline" asChild>
-                <Link to="/courses">В каталог курсов</Link>
+                <Link to="/courses">{t("lesson.toCatalog")}</Link>
               </Button>
             </div>
           </div>
@@ -144,7 +148,7 @@ export function LessonContent({ id }: { id: string }) {
         <ContactPurchaseDialog
           open={purchaseOpen}
           onOpenChange={setPurchaseOpen}
-          courseTitle="Доступ к курсу"
+          courseTitle={t("purchase.accessTitle")}
         />
       </div>
     )
@@ -169,6 +173,7 @@ function LessonView({
   isDark: boolean
   onToggleTheme: () => void
 }) {
+  const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const [purchaseOpen, setPurchaseOpen] = useState(false)
   const [certificateModalOpen, setCertificateModalOpen] = useState(false)
@@ -256,6 +261,7 @@ function LessonView({
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <LanguageSwitcher />
             <AccessibilityMenu />
 
             <Button
@@ -263,7 +269,7 @@ function LessonView({
               variant="ghost"
               size="icon"
               onClick={onToggleTheme}
-              aria-label="Переключить тему"
+              aria-label={t("common.toggleTheme")}
               className="text-muted-foreground hover:text-foreground"
             >
               {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
@@ -274,8 +280,10 @@ function LessonView({
             ) : (
               <Button size="sm" variant="outline" asChild>
                 <Link to="/login" search={{ redirect: `/lesson/${lesson.id}` }}>
-                  <span className="sm:hidden">Войти</span>
-                  <span className="hidden sm:inline">Войти через Telegram</span>
+                  <span className="sm:hidden">{t("common.login")}</span>
+                  <span className="hidden sm:inline">
+                    {t("common.loginTelegram")}
+                  </span>
                 </Link>
               </Button>
             )}
@@ -306,22 +314,26 @@ function LessonView({
                   {lesson.section && lessonPosition.sectionIndex !== null && (
                     <>
                       <span className="font-medium text-foreground/80">
-                        Модуль {lessonPosition.sectionIndex}:{" "}
-                        {lesson.section.title}
+                        {t("lesson.moduleLabel", {
+                          index: lessonPosition.sectionIndex,
+                          title: lesson.section.title,
+                        })}
                       </span>
                       <span>·</span>
                     </>
                   )}
                   <span className="tabular-nums">
-                    Урок {lessonPosition.lessonNumber} из{" "}
-                    {lessonPosition.totalCount || 1}
+                    {t("lesson.counter", {
+                      number: lessonPosition.lessonNumber,
+                      total: lessonPosition.totalCount || 1,
+                    })}
                   </span>
                 </div>
 
                 {lesson.isCompleted && (
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
                     <CheckCircle2 className="size-3.5" />
-                    Пройдено
+                    {t("lesson.completedBadge")}
                   </span>
                 )}
               </div>
@@ -370,6 +382,8 @@ function LessonView({
       <ContactPurchaseDialog
         open={purchaseOpen}
         onOpenChange={setPurchaseOpen}
+        courseId={lesson.course.id}
+        courseSlug={lesson.course.slug}
         courseTitle={lesson.course.title}
         price={lesson.course.price}
         discountPrice={lesson.course.discountPrice}
@@ -393,6 +407,7 @@ function LessonView({
 }
 
 function LessonSidebarTrigger() {
+  const { t } = useTranslation()
   const { toggleSidebar } = useSidebar()
 
   return (
@@ -401,11 +416,13 @@ function LessonSidebarTrigger() {
       variant="ghost"
       size="sm"
       onClick={toggleSidebar}
-      aria-label="Открыть программу курса"
+      aria-label={t("lesson.openProgramAria")}
       className="-ml-1.5 h-10 gap-1.5 px-2.5 text-foreground"
     >
       <PanelLeft className="size-4" />
-      <span className="text-xs font-medium sm:sr-only">Уроки</span>
+      <span className="text-xs font-medium sm:sr-only">
+        {t("lesson.lessonsShort")}
+      </span>
     </Button>
   )
 }

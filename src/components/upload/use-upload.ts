@@ -1,6 +1,8 @@
 import { useCallback } from "react"
 import { toast } from "sonner"
 
+import { translate } from "@/lib/i18n"
+
 import type { UploadFileItem } from "./types"
 
 export interface UseUploadOptions {
@@ -15,7 +17,7 @@ export function useUpload(options: UseUploadOptions = {}) {
     (file: File): boolean => {
       if (maxSizeMb && file.size / 1024 / 1024 > maxSizeMb) {
         toast.error(
-          `Файл «${file.name}» превышает лимит размера (${maxSizeMb} МБ)`
+          translate("upload.fileTooLarge", { name: file.name, max: maxSizeMb })
         )
         return false
       }
@@ -33,7 +35,7 @@ export function useUpload(options: UseUploadOptions = {}) {
         })
 
         if (!matches) {
-          toast.error(`Неподдерживаемый формат файла «${file.name}»`)
+          toast.error(translate("upload.unsupportedType", { name: file.name }))
           return false
         }
       }

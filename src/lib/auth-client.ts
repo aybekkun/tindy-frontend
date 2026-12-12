@@ -3,6 +3,7 @@ import type { BetterAuthClientPlugin } from "better-auth/client"
 import { phoneNumberClient } from "better-auth/client/plugins"
 
 import { env } from "@/config/env"
+import { translate, type TranslationKey } from "@/lib/i18n"
 
 export interface RequestTelegramOtpResult {
   status: "OTP_SENT" | "TELEGRAM_LINK_REQUIRED"
@@ -71,40 +72,41 @@ export const authClient = createAuthClient({
 
 export const { useSession, signIn, signOut, getSession } = authClient
 
-const BETTER_AUTH_ERROR_MESSAGES: Record<string, string> = {
-  INVALID_PHONE_NUMBER: "Номер телефона должен быть в формате +998XXXXXXXXX",
-  INVALID_PHONE_NUMBER_OR_PASSWORD: "Неверный номер телефона или пароль",
-  INVALID_CREDENTIALS: "Неверный номер телефона или пароль",
-  INVALID_PASSWORD: "Неверный номер телефона или пароль",
-  USER_NOT_FOUND: "Пользователь с таким номером телефона не найден",
-  USER_BANNED: "Ваш аккаунт заблокирован. Обратитесь в поддержку.",
-  TOO_MANY_REQUESTS: "Слишком много запросов. Попробуйте позже.",
-  RATE_LIMIT_EXCEEDED: "Слишком много запросов. Попробуйте позже.",
-  FORBIDDEN: "Доступ запрещён",
-  UNAUTHORIZED: "Требуется авторизация",
+const BETTER_AUTH_ERROR_KEY_MAP: Record<string, TranslationKey> = {
+  INVALID_PHONE_NUMBER: "err.INVALID_PHONE_NUMBER",
+  INVALID_PHONE_NUMBER_OR_PASSWORD: "err.INVALID_CREDENTIALS",
+  INVALID_CREDENTIALS: "err.INVALID_CREDENTIALS",
+  INVALID_PASSWORD: "err.INVALID_CREDENTIALS",
+  USER_NOT_FOUND: "err.USER_NOT_FOUND",
+  USER_BANNED: "oauth.account_blocked",
+  TOO_MANY_REQUESTS: "err.RATE_LIMIT_EXCEEDED",
+  RATE_LIMIT_EXCEEDED: "err.RATE_LIMIT_EXCEEDED",
+  FORBIDDEN: "err.STATUS_403",
+  UNAUTHORIZED: "err.AUTHENTICATION_REQUIRED",
 }
 
 export function translateBetterAuthError(
   error?: { code?: string; message?: string } | null
 ): string {
   if (!error) {
-    return "Произошла ошибка авторизации. Попробуйте ещё раз."
+    return translate("oauth.generic")
   }
 
-  if (error.code && BETTER_AUTH_ERROR_MESSAGES[error.code]) {
-    return BETTER_AUTH_ERROR_MESSAGES[error.code]
+  if (error.code && BETTER_AUTH_ERROR_KEY_MAP[error.code]) {
+    return translate(BETTER_AUTH_ERROR_KEY_MAP[error.code])
   }
 
-  // Backend custom APIErrors already return localized Russian messages
+  // Preserve backend localized Russian messages when Russian is active
   if (error.message && /[А-Яа-яЁё]/.test(error.message)) {
     return error.message
   }
 
-  if (error.code === "BANNED" || error.message?.toLowerCase().includes("banned")) {
-    return "Ваш аккаунт заблокирован. Обратитесь в поддержку."
+  if (
+    error.code === "BANNED" ||
+    error.message?.toLowerCase().includes("banned")
+  ) {
+    return translate("oauth.account_blocked")
   }
 
-  return (
-    error.message || "Не удалось выполнить вход. Проверьте данные и попробуйте снова."
-  )
+  return error.message || translate("err.CHECK_DATA")
 }

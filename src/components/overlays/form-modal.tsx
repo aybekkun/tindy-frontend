@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { FieldGroup } from "@/components/ui/field"
+import { useTranslation } from "@/hooks/use-translation"
 
 import {
   type BaseFormDialogProps,
@@ -52,11 +53,14 @@ export function FormModal<TFieldValues extends FieldValues = FieldValues>({
   confirmLoading,
   title,
   description,
-  okText = "Сохранить",
-  cancelText = "Отмена",
+  okText,
+  cancelText,
   size = "lg",
   children,
 }: FormModalProps<TFieldValues>) {
+  const { t } = useTranslation()
+  const resolvedOkText = okText ?? t("common.save")
+  const resolvedCancelText = cancelText ?? t("common.cancel")
   const {
     open,
     setOpen,
@@ -94,8 +98,8 @@ export function FormModal<TFieldValues extends FieldValues = FieldValues>({
               key={contentKey}
               title={title}
               description={description}
-              okText={okText}
-              cancelText={cancelText}
+              okText={resolvedOkText}
+              cancelText={resolvedCancelText}
               loading={loading}
               schema={schema}
               defaultValues={mergedInitialValues}

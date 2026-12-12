@@ -1,14 +1,17 @@
 import * as React from "react"
 import { CheckSquareIcon, MoonIcon, SunIcon } from "lucide-react"
 
+import { LanguageSwitcher } from "@/components/shared/language-switcher"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/hooks/use-translation"
 
 type AuthLayoutProps = {
   children: React.ReactNode
 }
 
 export function AuthLayout({ children }: AuthLayoutProps) {
+  const { t } = useTranslation()
   const { theme, setTheme } = useTheme()
 
   const toggleTheme = () => {
@@ -17,13 +20,14 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
   return (
     <div className="relative flex min-h-screen flex-col justify-center bg-muted/40 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 flex items-center gap-1.5">
+        <LanguageSwitcher />
         <Button
           type="button"
           variant="outline"
           size="icon"
           onClick={toggleTheme}
-          aria-label="Переключить тему"
+          aria-label={t("common.toggleTheme")}
         >
           {theme === "dark" ? <SunIcon /> : <MoonIcon />}
         </Button>

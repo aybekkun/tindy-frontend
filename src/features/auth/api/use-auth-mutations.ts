@@ -10,6 +10,7 @@ import {
   translateBetterAuthError,
   type RequestTelegramOtpResult,
 } from "@/lib/auth-client"
+import { translate } from "@/lib/i18n"
 import { useAuthStore } from "@/stores/auth-store"
 
 type AuthCallbackOptions = {
@@ -33,21 +34,19 @@ export function useLogin({ onSuccess }: AuthCallbackOptions = {}) {
 
       const user = await syncAuthenticatedUser(queryClient)
       if (!user) {
-        throw new Error("Не удалось загрузить профиль пользователя")
+        throw new Error(translate("auth.profileLoadError"))
       }
 
       return user
     },
     onSuccess: () => {
       invalidatePersonalizedContent(queryClient)
-      toast.success("Вы успешно вошли в систему")
+      toast.success(translate("auth.loginSuccess"))
       onSuccess?.()
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error
-          ? err.message
-          : "Не удалось выполнить вход. Попробуйте ещё раз."
+        err instanceof Error ? err.message : translate("auth.loginFailed")
       )
     },
   })
@@ -75,9 +74,7 @@ export function useSocialLogin() {
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error
-          ? err.message
-          : "Не удалось начать вход через внешний сервис"
+        err instanceof Error ? err.message : translate("auth.socialFailed")
       )
     },
   })
@@ -100,9 +97,7 @@ export function useRequestTelegramOtp() {
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error
-          ? err.message
-          : "Не удалось отправить код в Telegram"
+        err instanceof Error ? err.message : translate("auth.otpRequestFailed")
       )
     },
   })
@@ -124,19 +119,19 @@ export function useVerifyTelegramOtp({ onSuccess }: AuthCallbackOptions = {}) {
 
       const user = await syncAuthenticatedUser(queryClient)
       if (!user) {
-        throw new Error("Не удалось загрузить профиль пользователя")
+        throw new Error(translate("auth.profileLoadError"))
       }
 
       return user
     },
     onSuccess: () => {
       invalidatePersonalizedContent(queryClient)
-      toast.success("Добро пожаловать в Tindy!")
+      toast.success(translate("auth.welcomeToast"))
       onSuccess?.()
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Не удалось проверить код"
+        err instanceof Error ? err.message : translate("auth.otpVerifyFailed")
       )
     },
   })
@@ -155,7 +150,7 @@ export function useLogout({ onSuccess, onError }: AuthCallbackOptions = {}) {
     },
     onSuccess: () => {
       queryClient.clear()
-      toast.success("Вы вышли из системы")
+      toast.success(translate("auth.logoutSuccess"))
       onSuccess?.()
     },
     onError: () => {
@@ -179,7 +174,7 @@ export function useLogoutAll({ onSuccess, onError }: AuthCallbackOptions = {}) {
     },
     onSuccess: () => {
       queryClient.clear()
-      toast.success("Все активные сессии завершены")
+      toast.success(translate("auth.logoutAllSuccess"))
       onSuccess?.()
     },
     onError: () => {

@@ -5,9 +5,11 @@ import { ArrowLeft, Moon, Sun } from "lucide-react"
 import { useAccessibility } from "@/components/accessibility-provider"
 import { DitherField } from "@/components/magicui/dither-field"
 import { AccessibilityMenu } from "@/components/shared/accessibility-menu"
+import { LanguageSwitcher } from "@/components/shared/language-switcher"
 import { Logo } from "@/components/shared/logo"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/hooks/use-translation"
 
 interface AuthWrapperProps {
   heading: string
@@ -20,6 +22,7 @@ export function AuthWrapper({
   description,
   children,
 }: AuthWrapperProps) {
+  const { t } = useTranslation()
   const { settings } = useAccessibility()
   const { theme, setTheme } = useTheme()
 
@@ -45,16 +48,17 @@ export function AuthWrapper({
           className="flex items-center gap-2.5 rounded-lg font-display text-lg font-semibold tracking-tight"
         >
           <Logo className="h-7 w-auto" />
-          Tindy
+          {t("common.brand")}
         </Link>
         <div className="flex items-center gap-1.5">
+          <LanguageSwitcher />
           <AccessibilityMenu />
           <Button
             type="button"
             variant="ghost"
             size="icon"
             onClick={() => setTheme(isDark ? "light" : "dark")}
-            aria-label="Переключить тему"
+            aria-label={t("common.toggleTheme")}
             className="text-muted-foreground hover:text-foreground"
           >
             {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
@@ -64,7 +68,7 @@ export function AuthWrapper({
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-4" />
-            На главную
+            {t("common.toHome")}
           </Link>
         </div>
       </header>

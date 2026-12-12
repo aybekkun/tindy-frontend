@@ -3,6 +3,7 @@ import { Download, FileText, Loader2, Paperclip } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/hooks/use-translation"
 import { api, normalizeApiError } from "@/lib/api-client"
 import type { LessonAttachmentDto } from "@/types/api"
 import { formatFileSize } from "@/utils/format"
@@ -16,6 +17,7 @@ export function LessonAttachments({
   lessonId,
   attachments,
 }: LessonAttachmentsProps) {
+  const { t, currentLang } = useTranslation()
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
 
   if (attachments.length === 0) return null
@@ -68,7 +70,7 @@ export function LessonAttachments({
     <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <h2 className="flex items-center gap-2 font-display text-lg font-medium">
         <Paperclip className="size-4 text-brand" />
-        Материалы к уроку
+        {t("lesson.attachmentsTitle")}
       </h2>
       <ul className="mt-4 divide-y divide-border">
         {attachments.map((att) => {
@@ -84,7 +86,7 @@ export function LessonAttachments({
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{att.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {formatFileSize(att.size)}
+                      {formatFileSize(att.size, currentLang)}
                     </p>
                   </div>
                 </div>
@@ -102,7 +104,7 @@ export function LessonAttachments({
                   ) : (
                     <Download />
                   )}
-                  Скачать
+                  {t("common.download")}
                 </Button>
               </div>
             </li>

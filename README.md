@@ -38,4 +38,4 @@ npm run dev
 
 ### Сторонние ресурсы
 
-- **Шрифты:** `Geist`, `Onest`, `EB Garamond`, `Inter` (`@fontsource-variable/inter`) распространяются их авторами по лицензии **SIL Open Font License 1.1 (OFL-1.1)** (см. файлы `OFL.txt` в `src/assets/fonts/`).
+- **Шрифт:** `Geist` распространяется его авторами по лицензии **SIL Open Font License 1.1 (OFL-1.1)**.

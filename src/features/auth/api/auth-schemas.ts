@@ -1,16 +1,18 @@
 import { z } from "zod"
 
+import { translate } from "@/lib/i18n"
+
 export const phoneSchema = z
   .string()
   .trim()
-  .regex(/^\+998\d{9}$/, "Введите номер телефона в формате +998XXXXXXXXX")
+  .regex(/^\+998\d{9}$/, { error: () => translate("validation.phoneFormat") })
 
 export const loginInputSchema = z.object({
   phone: phoneSchema,
   password: z
     .string()
-    .min(1, "Введите пароль")
-    .max(128, "Пароль не должен превышать 128 символов"),
+    .min(1, { error: () => translate("validation.passwordRequired") })
+    .max(128, { error: () => translate("validation.passwordMax") }),
 })
 
 export type LoginInput = z.infer<typeof loginInputSchema>
@@ -20,12 +22,14 @@ export const registerInputSchema = z
     phone: phoneSchema,
     password: z
       .string()
-      .min(8, "Пароль должен содержать минимум 8 символов")
-      .max(128, "Пароль не должен превышать 128 символов"),
-    confirmPassword: z.string().min(1, "Подтвердите пароль"),
+      .min(8, { error: () => translate("validation.passwordMin8") })
+      .max(128, { error: () => translate("validation.passwordMax") }),
+    confirmPassword: z
+      .string()
+      .min(1, { error: () => translate("validation.confirmPassword") }),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Пароли не совпадают",
+    error: () => translate("validation.passwordsMismatch"),
     path: ["confirmPassword"],
   })
 

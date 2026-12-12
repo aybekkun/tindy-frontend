@@ -2,6 +2,7 @@ import { cn } from "cn"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { resolveAssetUrl } from "@/config/env"
+import { useTranslation } from "@/hooks/use-translation"
 
 interface UserAvatarProps {
   fullName?: string | null
@@ -40,6 +41,7 @@ export function UserAvatar({
   size = "sm",
   className,
 }: UserAvatarProps) {
+  const { t } = useTranslation()
   const initials = getInitials(fullName, phone)
 
   return (
@@ -47,7 +49,7 @@ export function UserAvatar({
       {avatarUrl ? (
         <AvatarImage
           src={resolveAssetUrl(avatarUrl)}
-          alt={fullName || "Профиль пользователя"}
+          alt={fullName || t("account.avatarAlt")}
         />
       ) : null}
       <AvatarFallback className="bg-brand-soft font-display font-medium text-brand">

@@ -8,6 +8,7 @@ import { Seo } from "@/components/shared/seo"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CertificateCard } from "@/features/certificates/components/certificate-card"
+import { useTranslation } from "@/hooks/use-translation"
 import {
   getMyLearningOverviewOptions,
   listMyCertificatesOptions,
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/account/certificates")({
 })
 
 function CertificatesPage() {
+  const { t } = useTranslation()
   const [selectedCourse, setSelectedCourse] = useState<{
     id: string
     title: string
@@ -37,22 +39,20 @@ function CertificatesPage() {
 
   return (
     <div className="space-y-8">
-      <Seo title="Мои сертификаты" noIndex />
+      <Seo title={t("cert.pageTitle")} noIndex />
       <header>
         <h1 className="font-display text-display-lg font-medium">
-          Сертификаты
+          {t("cert.heading")}
         </h1>
         <p className="mt-2 max-w-xl text-muted-foreground">
-          Выдаются после 100% прохождения курса. Каждый сертификат содержит
-          уникальный QR-код для проверки подлинности, его можно скачать в PDF и
-          поделиться ссылкой.
+          {t("cert.subtitle")}
         </p>
       </header>
 
       {eligibleCourses.length > 0 && (
         <section className="space-y-3">
           <h2 className="font-display text-lg font-medium">
-            Готовы к получению
+            {t("cert.readySection")}
           </h2>
           <div className="space-y-3">
             {eligibleCourses.map((course) => (
@@ -67,7 +67,7 @@ function CertificatesPage() {
                   <div>
                     <p className="font-display font-medium">{course.title}</p>
                     <p className="text-sm text-muted-foreground">
-                      Прогресс 100%, можешь выпустить сертификат
+                      {t("cert.readyHint")}
                     </p>
                   </div>
                 </div>
@@ -82,7 +82,7 @@ function CertificatesPage() {
                   }
                 >
                   <Award />
-                  Получить сертификат
+                  {t("cert.getCta")}
                 </Button>
               </div>
             ))}
@@ -92,7 +92,7 @@ function CertificatesPage() {
 
       <section className="space-y-4">
         <h2 className="font-display text-lg font-medium">
-          Полученные сертификаты
+          {t("cert.issuedSection")}
         </h2>
 
         {certsQuery.isPending ? (
@@ -103,14 +103,13 @@ function CertificatesPage() {
           <div className="rounded-3xl border border-border bg-card p-8 text-center sm:p-12">
             <Award className="mx-auto size-10 text-muted-foreground" />
             <p className="mt-4 font-display text-lg font-medium">
-              Сертификатов пока нет
+              {t("cert.emptyTitle")}
             </p>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              Пройди любой курс на 100%, чтобы выпустить свой первый именной
-              сертификат с QR-кодом.
+              {t("cert.emptyDesc")}
             </p>
             <Button variant="outline" className="mt-6" asChild>
-              <Link to="/account">К моим курсам</Link>
+              <Link to="/account">{t("cert.toMyCourses")}</Link>
             </Button>
           </div>
         ) : (

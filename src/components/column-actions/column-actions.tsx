@@ -15,6 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useTranslation } from "@/hooks/use-translation"
 
 export type ColumnActionConfirm = {
   title: React.ReactNode
@@ -52,18 +53,27 @@ export type ColumnActionsProps = {
 export function ColumnActions({
   items = [],
   onEdit,
-  editLabel = "Редактировать",
+  editLabel,
   editDisabled,
   onDelete,
-  deleteLabel = "Удалить",
+  deleteLabel,
   deleteDisabled,
-  deleteConfirmTitle = "Удалить запись?",
-  deleteConfirmDescription = "Это действие нельзя отменить",
+  deleteConfirmTitle,
+  deleteConfirmDescription,
   onView,
-  viewLabel = "Просмотр",
+  viewLabel,
   viewDisabled,
 }: ColumnActionsProps) {
+  const { t } = useTranslation()
   const [dropdownOpen, setDropdownOpen] = React.useState(false)
+
+  const resolvedEditLabel = editLabel ?? t("common.edit")
+  const resolvedDeleteLabel = deleteLabel ?? t("common.delete")
+  const resolvedDeleteConfirmTitle =
+    deleteConfirmTitle ?? t("confirm.deleteTitle")
+  const resolvedDeleteConfirmDesc =
+    deleteConfirmDescription ?? t("confirm.deleteDesc")
+  const resolvedViewLabel = viewLabel ?? t("common.view")
 
   const actionItems = React.useMemo(() => {
     const list: ColumnActionItem[] = []
@@ -71,7 +81,7 @@ export function ColumnActions({
     if (onView) {
       list.push({
         key: "__view",
-        label: viewLabel,
+        label: resolvedViewLabel,
         icon: <EyeIcon />,
         disabled: viewDisabled,
         onClick: onView,
@@ -81,7 +91,7 @@ export function ColumnActions({
     if (onEdit) {
       list.push({
         key: "__edit",
-        label: editLabel,
+        label: resolvedEditLabel,
         icon: <PencilIcon />,
         disabled: editDisabled,
         onClick: onEdit,
@@ -95,13 +105,13 @@ export function ColumnActions({
     if (onDelete) {
       list.push({
         key: "__delete",
-        label: deleteLabel,
+        label: resolvedDeleteLabel,
         icon: <Trash2Icon />,
         danger: true,
         disabled: deleteDisabled,
         confirm: {
-          title: deleteConfirmTitle,
-          description: deleteConfirmDescription,
+          title: resolvedDeleteConfirmTitle,
+          description: resolvedDeleteConfirmDesc,
         },
         onClick: onDelete,
       })
@@ -111,16 +121,16 @@ export function ColumnActions({
   }, [
     items,
     onView,
-    viewLabel,
+    resolvedViewLabel,
     viewDisabled,
     onEdit,
-    editLabel,
+    resolvedEditLabel,
     editDisabled,
     onDelete,
-    deleteLabel,
+    resolvedDeleteLabel,
     deleteDisabled,
-    deleteConfirmTitle,
-    deleteConfirmDescription,
+    resolvedDeleteConfirmTitle,
+    resolvedDeleteConfirmDesc,
   ])
 
   if (actionItems.length === 0) return null
@@ -132,7 +142,7 @@ export function ColumnActions({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Действия"
+          aria-label={t("common.actions")}
         >
           <EllipsisVerticalIcon className="text-muted-foreground" />
         </Button>
@@ -153,8 +163,8 @@ export function ColumnActions({
                       ? String(item.confirm.description)
                       : undefined
                   }
-                  confirmLabel={item.confirm.okText ?? "Удалить"}
-                  cancelLabel={item.confirm.cancelText ?? "Отмена"}
+                  confirmLabel={item.confirm.okText ?? t("common.delete")}
+                  cancelLabel={item.confirm.cancelText ?? t("common.cancel")}
                   variant={item.danger ? "destructive" : "default"}
                   onConfirm={async () => {
                     await item.onClick?.()

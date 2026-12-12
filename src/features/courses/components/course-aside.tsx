@@ -16,6 +16,7 @@ import { ContactPurchaseDialog } from "@/components/shared/contact-purchase-dial
 import { CourseCover } from "@/components/shared/course-cover"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
+import { useTranslation } from "@/hooks/use-translation"
 import type { CourseDetailDto, CourseProgramLessonDto } from "@/types/api"
 import {
   formatUzs,
@@ -36,6 +37,7 @@ export function CourseAside({
   nextLesson,
   firstFreeLesson,
 }: CourseAsideProps) {
+  const { t, currentLang } = useTranslation()
   const [purchaseOpen, setPurchaseOpen] = useState(false)
 
   const payable = getPayablePrice(course.price, course.discountPrice)
@@ -63,17 +65,17 @@ export function CourseAside({
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
                 <LockOpen className="size-4" />
               </span>
-              Курс доступен
+              {t("course.aside.available")}
             </p>
           ) : (
             <div className="flex flex-wrap items-baseline gap-2.5">
               <p className="font-display text-2xl font-medium tracking-tight tabular-nums sm:text-3xl">
-                {formatUzs(payable)}
+                {formatUzs(payable, currentLang)}
               </p>
               {discount !== null && (
                 <>
                   <s className="text-sm text-muted-foreground tabular-nums">
-                    {formatUzs(course.price)}
+                    {formatUzs(course.price, currentLang)}
                   </s>
                   <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">
                     −{discount}%
@@ -87,8 +89,10 @@ export function CourseAside({
             <div className="mt-5">
               <div className="flex items-baseline justify-between text-sm">
                 <span className="text-muted-foreground">
-                  Пройдено {course.completedLessonsCount} из{" "}
-                  {course.totalLessonsCount}
+                  {t("course.aside.completedCount", {
+                    done: course.completedLessonsCount,
+                    total: course.totalLessonsCount,
+                  })}
                 </span>
                 <span className="font-mono text-foreground tabular-nums">
                   {course.progressPercent}%
@@ -103,10 +107,10 @@ export function CourseAside({
               <Button size="lg" className="w-full" asChild>
                 <Link to="/lesson/$id" params={{ id: nextLesson.id }}>
                   {isFinished
-                    ? "Повторить уроки"
+                    ? t("course.card.repeatLessons")
                     : isStarted
-                      ? "Продолжить обучение"
-                      : "Начать обучение"}
+                      ? t("course.aside.continueLearning")
+                      : t("course.card.startLearning")}
                   <ArrowRight />
                 </Link>
               </Button>
@@ -118,20 +122,20 @@ export function CourseAside({
                   onClick={() => setPurchaseOpen(true)}
                 >
                   <Phone />
-                  Получить доступ к курсу
+                  {t("course.aside.getAccess")}
                 </Button>
                 {firstFreeLesson && (
                   <Button size="lg" variant="outline" className="w-full" asChild>
                     <Link to="/lesson/$id" params={{ id: firstFreeLesson.id }}>
                       <PlayCircle />
-                      Открыть бесплатный урок
+                      {t("course.aside.openFreeLesson")}
                     </Link>
                   </Button>
                 )}
               </>
             ) : (
               <Button size="lg" className="w-full" disabled>
-                Уроки скоро появятся
+                {t("course.aside.lessonsSoon")}
               </Button>
             )}
 
@@ -140,8 +144,8 @@ export function CourseAside({
                 <Link to="/account/certificates">
                   <Award className="text-brand" />
                   {course.certificateCode
-                    ? "Мой сертификат"
-                    : "Получить сертификат"}
+                    ? t("course.aside.myCertificate")
+                    : t("course.aside.getCertificate")}
                 </Link>
               </Button>
             )}
@@ -153,7 +157,7 @@ export function CourseAside({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Обзор на YouTube
+                  {t("course.aside.youtubeReview")}
                   <ExternalLink />
                 </a>
               </Button>
@@ -162,21 +166,21 @@ export function CourseAside({
         </div>
 
         <dl className="divide-y divide-border border-t border-border bg-secondary/35 text-sm">
-          <MetaRow icon={<BookOpen />} label="Уроки">
+          <MetaRow icon={<BookOpen />} label={t("course.aside.lessons")}>
             {course.totalLessonsCount > 0
-              ? pluralize(course.totalLessonsCount, LESSON_FORMS)
-              : "Скоро"}
+              ? pluralize(course.totalLessonsCount, LESSON_FORMS, currentLang)
+              : t("common.soon")}
           </MetaRow>
           {course.sections.length > 0 && (
-            <MetaRow icon={<Layers />} label="Модули">
+            <MetaRow icon={<Layers />} label={t("course.aside.modules")}>
               {course.sections.length}
             </MetaRow>
           )}
-          <MetaRow icon={<UserCheck />} label="Преподаватель">
+          <MetaRow icon={<UserCheck />} label={t("course.aside.teacher")}>
             {course.teacher.fullName}
           </MetaRow>
-          <MetaRow icon={<Award />} label="Сертификат">
-            Именной сертификат
+          <MetaRow icon={<Award />} label={t("course.aside.certificateLabel")}>
+            {t("course.aside.personalCertificate")}
           </MetaRow>
         </dl>
       </div>
@@ -184,6 +188,8 @@ export function CourseAside({
       <ContactPurchaseDialog
         open={purchaseOpen}
         onOpenChange={setPurchaseOpen}
+        courseId={course.id}
+        courseSlug={course.slug}
         courseTitle={course.title}
         price={course.price}
         discountPrice={course.discountPrice}

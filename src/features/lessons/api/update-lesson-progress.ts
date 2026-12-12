@@ -10,6 +10,7 @@ import {
   uncompleteLessonMutation,
 } from "@/lib/api/generated/@tanstack/react-query.gen"
 import { normalizeApiError } from "@/lib/api-client"
+import { translate } from "@/lib/i18n"
 import type {
   CourseProgressDto,
   CourseProgramLessonDto,
@@ -191,11 +192,9 @@ export function useLessonProgressMutations({
       applyProgressToLessonCache(queryClient, response.data)
       invalidateProgress()
       if (response.data.canIssueCertificate) {
-        toast.success(
-          "Поздравляем! Курс пройден на 100% — можешь получить сертификат!"
-        )
+        toast.success(translate("lesson.progress.courseCompletedToast"))
       } else {
-        toast.success("Урок отмечен как пройденный")
+        toast.success(translate("lesson.progress.completedToast"))
       }
       onCompleted?.(response.data)
     },
@@ -217,7 +216,7 @@ export function useLessonProgressMutations({
     onSuccess: (response) => {
       applyProgressToLessonCache(queryClient, response.data)
       invalidateProgress()
-      toast.success("Отметка о прохождении снята")
+      toast.success(translate("lesson.progress.uncompletedToast"))
       onUncompleted?.(response.data)
     },
     onError: (err, _variables, context) => {

@@ -20,6 +20,7 @@ import {
   useVerifyTelegramOtp,
 } from "@/features/auth/api"
 import { phoneSchema } from "@/features/auth/api/auth-schemas"
+import { useTranslation } from "@/hooks/use-translation"
 import type { RequestTelegramOtpResult } from "@/types/api"
 import { formatPhone } from "@/utils/format"
 
@@ -32,6 +33,7 @@ export function TelegramOtpLogin({
   redirect = "/account",
   onSuccess,
 }: TelegramOtpLoginProps) {
+  const { t } = useTranslation()
   const [phone, setPhone] = useState("")
   const [otpCode, setOtpCode] = useState("")
   const [password, setPassword] = useState("")
@@ -69,7 +71,7 @@ export function TelegramOtpLogin({
     e?.preventDefault()
     const parsed = phoneSchema.safeParse(phone)
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? "Некорректный номер")
+      toast.error(parsed.error.issues[0]?.message ?? t("auth.invalidPhone"))
       return
     }
 
@@ -77,14 +79,14 @@ export function TelegramOtpLogin({
     setOtpChallenge(challenge)
     setCooldown(45)
     if (challenge.status === "OTP_SENT") {
-      toast.success(`Код отправлен в @${challenge.botUsername}`)
+      toast.success(t("auth.otpSentToast", { bot: challenge.botUsername }))
     }
   }
 
   const handleVerifyOtp = (e: React.FormEvent) => {
     e.preventDefault()
     if (otpCode.length !== 6) {
-      toast.error("Введите 6-значный код из Telegram")
+      toast.error(t("auth.enterOtpToast"))
       return
     }
     verifyOtp.mutate({ phone, code: otpCode })
@@ -94,11 +96,11 @@ export function TelegramOtpLogin({
     e.preventDefault()
     const parsed = phoneSchema.safeParse(phone)
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? "Некорректный номер")
+      toast.error(parsed.error.issues[0]?.message ?? t("auth.invalidPhone"))
       return
     }
     if (!password) {
-      toast.error("Введите пароль")
+      toast.error(t("auth.enterPasswordToast"))
       return
     }
     passwordLogin.mutate({ phone: parsed.data, password })
@@ -138,7 +140,7 @@ export function TelegramOtpLogin({
               d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
             />
           </svg>
-          Продолжить через Google
+          {t("auth.continueGoogle")}
         </Button>
 
         <Button
@@ -162,14 +164,14 @@ export function TelegramOtpLogin({
               d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
             />
           </svg>
-          Продолжить через GitHub
+          {t("auth.continueGithub")}
         </Button>
       </div>
 
       <div className="relative flex items-center">
         <div className="h-px flex-1 bg-border" />
         <span className="px-3 text-xs uppercase tracking-wider text-muted-foreground">
-          или
+          {t("common.or")}
         </span>
         <div className="h-px flex-1 bg-border" />
       </div>
@@ -181,14 +183,14 @@ export function TelegramOtpLogin({
             className="px-2 text-xs sm:px-4 sm:text-sm"
           >
             <Send className="size-3.5" />
-            Telegram OTP
+            {t("auth.telegramOtpTab")}
           </TabsTrigger>
           <TabsTrigger
             value="password"
             className="px-2 text-xs sm:px-4 sm:text-sm"
           >
             <KeyRound className="size-3.5" />
-            По паролю
+            {t("auth.passwordTab")}
           </TabsTrigger>
         </TabsList>
 
@@ -196,7 +198,7 @@ export function TelegramOtpLogin({
           {!otpChallenge ? (
             <form onSubmit={handleRequestOtp} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="otp-phone">Номер телефона</Label>
+                <Label htmlFor="otp-phone">{t("auth.phoneLabel")}</Label>
                 <InputPhone
                   id="otp-phone"
                   value={phone}
@@ -205,10 +207,17 @@ export function TelegramOtpLogin({
                   disabled={requestOtp.isPending}
                 />
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Мы отправим одноразовый 6-значный код через Telegram-бота{" "}
-                  <span className="font-medium text-foreground">
+                  {t("auth.otpHintPrefix")}{" "}
+                  <a
+                    href="https://t.me/tindy_auth_bot"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand-soft/80 px-2 py-0.5 font-medium text-brand transition-colors hover:bg-brand-soft hover:underline"
+                  >
+                    <Send className="size-3 shrink-0" />
                     @tindy_auth_bot
-                  </span>
+                    <ExternalLink className="size-3 shrink-0" />
+                  </a>
                   .
                 </p>
               </div>
@@ -220,7 +229,7 @@ export function TelegramOtpLogin({
                 isLoading={requestOtp.isPending}
               >
                 <Send />
-                Получить код в Telegram
+                {t("auth.getOtpCta")}
               </Button>
             </form>
           ) : (
@@ -246,19 +255,19 @@ export function TelegramOtpLogin({
               otpChallenge.deepLink ? (
                 <div className="space-y-3 rounded-2xl border border-brand/25 bg-brand-soft/60 p-4">
                   <p className="text-sm font-medium text-foreground">
-                    Первый вход через Telegram
+                    {t("auth.firstTelegramLogin")}
                   </p>
                   <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
                     <li>
-                      Откройте бота @{otpChallenge.botUsername} и нажмите{" "}
+                      {t("auth.step1Start", { bot: otpChallenge.botUsername })}{" "}
                       <strong className="text-foreground">Start</strong>.
                     </li>
                     <li>
-                      Нажмите{" "}
+                      {t("auth.step2Share")}{" "}
                       <strong className="text-foreground">
-                        «Поделиться контактом»
+                        {t("auth.step2Button")}
                       </strong>{" "}
-                      и скопируйте 6-значный код.
+                      {t("auth.step2Suffix")}
                     </li>
                   </ol>
                   <Button
@@ -272,22 +281,29 @@ export function TelegramOtpLogin({
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Открыть @{otpChallenge.botUsername}
+                      {t("auth.openBot", { bot: otpChallenge.botUsername })}
                       <ExternalLink />
                     </a>
                   </Button>
                 </div>
               ) : (
                 <div className="rounded-2xl border border-border bg-secondary/50 p-3.5 text-center text-sm text-muted-foreground">
-                  Код отправлен в Telegram от{" "}
-                  <span className="font-medium text-foreground">
+                  {t("auth.codeSentTo")}{" "}
+                  <a
+                    href={`https://t.me/${otpChallenge.botUsername}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand-soft/80 px-2.5 py-0.5 font-medium text-brand transition-colors hover:bg-brand-soft hover:underline"
+                  >
+                    <Send className="size-3 shrink-0" />
                     @{otpChallenge.botUsername}
-                  </span>
+                    <ExternalLink className="size-3 shrink-0" />
+                  </a>
                 </div>
               )}
 
               <div className="space-y-2">
-                <Label>Введите 6-значный код</Label>
+                <Label>{t("auth.enter6Digit")}</Label>
                 <div className="flex justify-center">
                   <InputOTP
                     maxLength={6}
@@ -314,7 +330,7 @@ export function TelegramOtpLogin({
                 isLoading={verifyOtp.isPending}
                 disabled={otpCode.length !== 6}
               >
-                Подтвердить и войти
+                {t("auth.verifyAndLogin")}
               </Button>
 
               <div className="text-center">
@@ -326,8 +342,8 @@ export function TelegramOtpLogin({
                   onClick={() => handleRequestOtp()}
                 >
                   {cooldown > 0
-                    ? `Отправить повторно через ${cooldown} с`
-                    : "Отправить код повторно"}
+                    ? t("auth.resendIn", { seconds: cooldown })
+                    : t("auth.resendCode")}
                 </Button>
               </div>
             </form>
@@ -337,7 +353,7 @@ export function TelegramOtpLogin({
         <TabsContent value="password" className="mt-5">
           <form onSubmit={handlePasswordSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="login-phone">Номер телефона</Label>
+              <Label htmlFor="login-phone">{t("auth.phoneLabel")}</Label>
               <InputPhone
                 id="login-phone"
                 value={phone}
@@ -348,13 +364,13 @@ export function TelegramOtpLogin({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="login-password">Пароль</Label>
+              <Label htmlFor="login-password">{t("auth.passwordLabel")}</Label>
               <Input
                 id="login-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Введите пароль"
+                placeholder={t("auth.passwordPlaceholder")}
                 className="h-11 rounded-xl"
                 disabled={passwordLogin.isPending}
               />
@@ -366,20 +382,20 @@ export function TelegramOtpLogin({
               className="w-full"
               isLoading={passwordLogin.isPending}
             >
-              Войти по паролю
+              {t("auth.loginByPassword")}
             </Button>
           </form>
         </TabsContent>
       </Tabs>
 
       <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        Авторизуясь, вы соглашаетесь с{" "}
+        {t("auth.legalPrefix")}{" "}
         <Link to="/terms" className="underline hover:text-foreground">
-          условиями использования
+          {t("auth.legalTerms")}
         </Link>{" "}
-        и{" "}
+        {t("auth.legalAnd")}{" "}
         <Link to="/privacy" className="underline hover:text-foreground">
-          политикой конфиденциальности
+          {t("auth.legalPrivacy")}
         </Link>
         .
       </p>

@@ -3,6 +3,7 @@ import { toast } from "sonner"
 import { z } from "zod"
 
 import { FormInput, FormModal } from "@/components"
+import { useTranslation } from "@/hooks/use-translation"
 import {
   getCourseBySlugQueryKey,
   getMyLearningOverviewQueryKey,
@@ -11,14 +12,15 @@ import {
   listMyEnrolledCoursesQueryKey,
 } from "@/lib/api/generated/@tanstack/react-query.gen"
 import { normalizeApiError } from "@/lib/api-client"
+import { translate } from "@/lib/i18n"
 import { useAuthStore } from "@/stores/auth-store"
 
 const issueCertificateFormSchema = z.object({
   studentFullName: z
     .string()
     .trim()
-    .min(2, "Укажи имя и фамилию (минимум 2 символа)")
-    .max(120, "Имя слишком длинное"),
+    .min(2, { error: () => translate("cert.issue.minError") })
+    .max(120, { error: () => translate("cert.issue.maxError") }),
 })
 
 type IssueCertificateFormValues = z.infer<typeof issueCertificateFormSchema>
@@ -36,13 +38,14 @@ export function IssueCertificateModal({
   onOpenChange,
   onIssued,
 }: IssueCertificateModalProps) {
+  const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const queryClient = useQueryClient()
 
   const issueMutation = useMutation({
     ...issueCertificateMutation(),
     onSuccess: (response) => {
-      toast.success("Сертификат успешно выпущен!")
+      toast.success(t("cert.issue.successToast"))
       void queryClient.invalidateQueries({
         queryKey: listMyCertificatesQueryKey(),
       })
@@ -76,9 +79,9 @@ export function IssueCertificateModal({
     <FormModal<IssueCertificateFormValues>
       open={Boolean(course)}
       onOpenChange={onOpenChange}
-      title="Выпуск сертификата"
-      description={`Проверь имя и фамилию — они будут указаны в сертификате по курсу «${course?.title ?? ""}».`}
-      okText="Выпустить сертификат"
+      title={t("cert.issue.modalTitle")}
+      description={t("cert.issue.modalDesc", { course: course?.title ?? "" })}
+      okText={t("cert.issue.okText")}
       size="md"
       schema={issueCertificateFormSchema}
       initialValues={{ studentFullName: user?.fullName ?? "" }}
@@ -94,8 +97,8 @@ export function IssueCertificateModal({
     >
       <FormInput<IssueCertificateFormValues>
         name="studentFullName"
-        label="Имя и фамилия"
-        placeholder="Например: Дильшод Рахимов"
+        label={t("cert.issue.label")}
+        placeholder={t("cert.issue.placeholder")}
       />
     </FormModal>
   )

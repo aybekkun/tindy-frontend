@@ -2,10 +2,10 @@ import { useEffect } from "react"
 import { useRouterState } from "@tanstack/react-router"
 
 import { resolveAssetUrl, resolveSiteUrl } from "@/config/env"
+import { useTranslation } from "@/hooks/use-translation"
+import { LANG_OPTIONS } from "@/lib/i18n"
 
 export const SITE_NAME = "Tindy"
-export const DEFAULT_SEO_DESCRIPTION =
-  "Видеокурсы с материалами для скачивания, интерактивными тестами и именным QR-сертификатом после 100% прохождения."
 export const DEFAULT_OG_IMAGE = "/images/art/courses-banner.webp"
 
 export interface SeoProps {
@@ -68,14 +68,17 @@ export function Seo({
   noIndex = false,
   jsonLd,
 }: SeoProps) {
+  const { t, currentLang } = useTranslation()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
 
   const fullTitle = title
     ? rawTitle
       ? title
       : `${title} | ${SITE_NAME}`
-    : `${SITE_NAME} — Образовательная платформа`
-  const metaDescription = description?.trim() || DEFAULT_SEO_DESCRIPTION
+    : t("seo.defaultTitle")
+  const metaDescription = description?.trim() || t("seo.defaultDescription")
+  const ogLocale =
+    LANG_OPTIONS.find((item) => item.code === currentLang)?.ogLocale ?? "ru_RU"
   const keywordsContent = Array.isArray(keywords)
     ? keywords
         .map((item) => item.trim())
@@ -113,7 +116,7 @@ export function Seo({
 
     upsertMeta("property", "og:type", type)
     upsertMeta("property", "og:site_name", SITE_NAME)
-    upsertMeta("property", "og:locale", "ru_RU")
+    upsertMeta("property", "og:locale", ogLocale)
     upsertMeta("property", "og:title", fullTitle)
     upsertMeta("property", "og:description", metaDescription)
     upsertMeta("property", "og:url", resolvedCanonical)
@@ -154,6 +157,7 @@ export function Seo({
   }, [
     fullTitle,
     metaDescription,
+    ogLocale,
     keywordsContent,
     noIndex,
     resolvedCanonical,

@@ -10,6 +10,7 @@ import {
 
 import { Button } from "@/components/ui/button"
 import { useLessonProgressMutations } from "@/features/lessons/api"
+import { useTranslation } from "@/hooks/use-translation"
 import type { LessonDetailDto } from "@/types/api"
 
 interface LessonNavigationProps {
@@ -25,6 +26,7 @@ export function LessonNavigation({
   onOpenPurchase,
   onOpenCertificate,
 }: LessonNavigationProps) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const isQuizLesson = lesson.type === "QUIZ" || Boolean(lesson.quiz)
 
@@ -68,8 +70,10 @@ export function LessonNavigation({
             <Button variant="outline" asChild className="gap-2">
               <Link to="/lesson/$id" params={{ id: lesson.prevLessonId }}>
                 <ChevronLeft className="size-4" />
-                <span className="sm:hidden">Назад</span>
-                <span className="hidden sm:inline">Предыдущий урок</span>
+                <span className="sm:hidden">{t("lesson.nav.prevShort")}</span>
+                <span className="hidden sm:inline">
+                  {t("lesson.nav.prevFull")}
+                </span>
               </Link>
             </Button>
           ) : null}
@@ -81,9 +85,11 @@ export function LessonNavigation({
               {lesson.nextLessonId && (
                 <Button variant="outline" asChild className="gap-2">
                   <Link to="/lesson/$id" params={{ id: lesson.nextLessonId }}>
-                    <span className="sm:hidden">Далее</span>
+                    <span className="sm:hidden">
+                      {t("lesson.nav.nextShort")}
+                    </span>
                     <span className="hidden sm:inline">
-                      Следующий бесплатный
+                      {t("lesson.nav.nextFree")}
                     </span>
                     <ChevronRight className="size-4" />
                   </Link>
@@ -91,13 +97,13 @@ export function LessonNavigation({
               )}
               <Button variant="default" onClick={onOpenPurchase} className="gap-2">
                 <LockOpen className="size-4" />
-                <span>Открыть полный курс</span>
+                <span>{t("lesson.nav.openFullCourse")}</span>
               </Button>
             </>
           ) : isQuizLesson ? (
             isQuizAttemptActive && !lesson.isCompleted ? (
               <span className="hidden text-xs text-muted-foreground sm:inline">
-                Отправь ответы в тесте выше, чтобы завершить урок
+                {t("lesson.nav.quizHint")}
               </span>
             ) : lesson.nextLessonId ? (
               <Button
@@ -106,8 +112,10 @@ export function LessonNavigation({
                 className="gap-2"
               >
                 <Link to="/lesson/$id" params={{ id: lesson.nextLessonId }}>
-                  <span className="sm:hidden">Далее</span>
-                  <span className="hidden sm:inline">Следующий урок</span>
+                  <span className="sm:hidden">{t("lesson.nav.nextShort")}</span>
+                  <span className="hidden sm:inline">
+                    {t("lesson.nav.nextFull")}
+                  </span>
                   <ChevronRight className="size-4" />
                 </Link>
               </Button>
@@ -128,8 +136,12 @@ export function LessonNavigation({
                   className="gap-1.5"
                 >
                   <Check className="size-4" />
-                  <span className="hidden sm:inline">Отметить пройденным</span>
-                  <span className="sm:hidden">Отметить</span>
+                  <span className="hidden sm:inline">
+                    {t("lesson.nav.markCompletedFull")}
+                  </span>
+                  <span className="sm:hidden">
+                    {t("lesson.nav.markCompletedShort")}
+                  </span>
                 </Button>
               )}
               <Button
@@ -141,12 +153,14 @@ export function LessonNavigation({
                 className="gap-2"
               >
                 <span className="sm:hidden">
-                  {lesson.nextLessonId ? "Готово · Далее" : "Завершить"}
+                  {lesson.nextLessonId
+                    ? t("lesson.nav.doneNextShort")
+                    : t("lesson.nav.finishShort")}
                 </span>
                 <span className="hidden sm:inline">
                   {lesson.nextLessonId
-                    ? "Завершить и далее"
-                    : "Завершить курс"}
+                    ? t("lesson.nav.completeAndNext")
+                    : t("lesson.nav.finishCourse")}
                 </span>
                 <ChevronRight className="size-4" />
               </Button>
@@ -162,14 +176,18 @@ export function LessonNavigation({
                 }
               >
                 <RotateCcw className="size-4" />
-                <span className="sm:hidden">Снять</span>
-                <span className="hidden sm:inline">Снять отметку</span>
+                <span className="sm:hidden">{t("lesson.nav.unmarkShort")}</span>
+                <span className="hidden sm:inline">
+                  {t("lesson.nav.unmarkFull")}
+                </span>
               </Button>
               {lesson.nextLessonId ? (
                 <Button variant="default" asChild className="gap-2">
                   <Link to="/lesson/$id" params={{ id: lesson.nextLessonId }}>
-                    <span className="sm:hidden">Далее</span>
-                    <span className="hidden sm:inline">Следующий урок</span>
+                    <span className="sm:hidden">{t("lesson.nav.nextShort")}</span>
+                    <span className="hidden sm:inline">
+                      {t("lesson.nav.nextFull")}
+                    </span>
                     <ChevronRight className="size-4" />
                   </Link>
                 </Button>
@@ -194,13 +212,15 @@ function FinalLessonCta({
   lesson: LessonDetailDto
   onOpenCertificate: () => void
 }) {
+  const { t } = useTranslation()
+
   if (lesson.course.progressPercent === 100 && lesson.course.hasAccess) {
     if (lesson.course.certificateCode) {
       return (
         <Button variant="default" asChild className="gap-2">
           <Link to="/account/certificates">
             <Award className="size-4" />
-            <span>Открыть сертификат</span>
+            <span>{t("lesson.nav.openCertificate")}</span>
           </Link>
         </Button>
       )
@@ -214,7 +234,7 @@ function FinalLessonCta({
         className="gap-2"
       >
         <Award className="size-4" />
-        <span>Получить сертификат</span>
+        <span>{t("lesson.nav.getCertificate")}</span>
       </Button>
     )
   }
@@ -222,7 +242,7 @@ function FinalLessonCta({
   return (
     <Button variant="outline" asChild className="gap-2">
       <Link to="/courses/$slug" params={{ slug: lesson.course.slug }}>
-        <span>К курсу</span>
+        <span>{t("lesson.toCourse")}</span>
         <ChevronRight className="size-4" />
       </Link>
     </Button>

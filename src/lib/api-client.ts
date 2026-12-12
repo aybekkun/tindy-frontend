@@ -3,6 +3,7 @@ import { toast } from "sonner"
 
 import { env } from "@/config/env"
 import type { ApiErrorResponse } from "@/lib/api/generated/types.gen"
+import { translate, type TranslationKey } from "@/lib/i18n"
 import { useAuthStore } from "@/stores/auth-store"
 
 export class ApiError extends Error {
@@ -27,48 +28,45 @@ export class ApiError extends Error {
   }
 }
 
-const BACKEND_ERROR_MESSAGES: Record<string, string> = {
-  INVALID_CREDENTIALS: "Неверный номер телефона или пароль",
-  PHONE_ALREADY_EXISTS: "Пользователь с таким номером телефона уже существует",
-  ACCOUNT_BLOCKED: "Учётная запись заблокирована",
-  INVALID_OTP: "Неверный 6-значный код из Telegram",
-  OTP_EXPIRED: "Срок действия кода истёк. Запросите новый код",
-  OTP_MAX_ATTEMPTS: "Превышено количество попыток. Запросите новый код",
-  TOKEN_EXPIRED: "Срок действия сессии истёк",
-  AUTHENTICATION_REQUIRED: "Требуется авторизация",
-  UNAUTHORIZED: "Требуется авторизация",
-  FORBIDDEN: "Недостаточно прав для выполнения действия",
-  COURSE_ACCESS_REQUIRED:
-    "Доступ к курсу закрыт. Свяжитесь с нами для открытия доступа",
-  COURSE_NOT_COMPLETED:
-    "Для получения сертификата нужно пройти 100% уроков курса",
-  FULL_NAME_REQUIRED: "Укажите полное имя для выпуска сертификата",
-  QUIZ_MUST_BE_PASSED:
-    "Этот урок является тестом — пройдите тест, чтобы завершить его",
-  MAX_ATTEMPTS_REACHED: "Попытки прохождения теста исчерпаны",
-  RETAKE_NOT_ALLOWED: "Повторная пересдача этого теста отключена",
-  CERTIFICATE_NOT_FOUND: "Сертификат с таким кодом не найден",
-  COURSE_NOT_FOUND: "Курс не найден",
-  LESSON_NOT_FOUND: "Урок не найден",
-  RATE_LIMIT_EXCEEDED: "Слишком много запросов. Попробуйте позже",
-  VALIDATION_ERROR: "Проверьте корректность введённых данных",
-  NOT_FOUND: "Запрошенный ресурс не найден",
-  FILE_TOO_LARGE: "Размер файла превышает допустимый лимит",
-  INVALID_FILE_TYPE: "Недопустимый формат файла",
-  EMPTY_FILE: "Загруженный файл пуст",
-  SERVICE_UNAVAILABLE: "Сервис временно недоступен",
+const BACKEND_ERROR_KEY_MAP: Record<string, TranslationKey> = {
+  INVALID_CREDENTIALS: "err.INVALID_CREDENTIALS",
+  PHONE_ALREADY_EXISTS: "err.PHONE_ALREADY_EXISTS",
+  ACCOUNT_BLOCKED: "err.ACCOUNT_BLOCKED",
+  INVALID_OTP: "err.INVALID_OTP",
+  OTP_EXPIRED: "err.OTP_EXPIRED",
+  OTP_MAX_ATTEMPTS: "err.OTP_MAX_ATTEMPTS",
+  TOKEN_EXPIRED: "err.TOKEN_EXPIRED",
+  AUTHENTICATION_REQUIRED: "err.AUTHENTICATION_REQUIRED",
+  UNAUTHORIZED: "err.AUTHENTICATION_REQUIRED",
+  FORBIDDEN: "err.FORBIDDEN",
+  COURSE_ACCESS_REQUIRED: "err.COURSE_ACCESS_REQUIRED",
+  COURSE_NOT_COMPLETED: "err.COURSE_NOT_COMPLETED",
+  FULL_NAME_REQUIRED: "err.FULL_NAME_REQUIRED",
+  QUIZ_MUST_BE_PASSED: "err.QUIZ_MUST_BE_PASSED",
+  MAX_ATTEMPTS_REACHED: "err.MAX_ATTEMPTS_REACHED",
+  RETAKE_NOT_ALLOWED: "err.RETAKE_NOT_ALLOWED",
+  CERTIFICATE_NOT_FOUND: "err.CERTIFICATE_NOT_FOUND",
+  COURSE_NOT_FOUND: "err.COURSE_NOT_FOUND",
+  LESSON_NOT_FOUND: "err.LESSON_NOT_FOUND",
+  RATE_LIMIT_EXCEEDED: "err.RATE_LIMIT_EXCEEDED",
+  VALIDATION_ERROR: "err.VALIDATION_ERROR",
+  NOT_FOUND: "err.NOT_FOUND",
+  FILE_TOO_LARGE: "err.FILE_TOO_LARGE",
+  INVALID_FILE_TYPE: "err.INVALID_FILE_TYPE",
+  EMPTY_FILE: "err.EMPTY_FILE",
+  SERVICE_UNAVAILABLE: "err.SERVICE_UNAVAILABLE",
 }
 
-const STATUS_FALLBACK_MESSAGES: Record<number, string> = {
-  400: "Некорректный запрос",
-  401: "Требуется авторизация",
-  403: "Доступ запрещён",
-  404: "Ресурс не найден",
-  409: "Конфликт данных",
-  413: "Слишком большой размер загружаемых данных",
-  429: "Слишком много запросов. Повторите позже",
-  500: "Внутренняя ошибка сервера",
-  503: "Сервер временно недоступен",
+const STATUS_FALLBACK_KEY_MAP: Record<number, TranslationKey> = {
+  400: "err.STATUS_400",
+  401: "err.STATUS_401",
+  403: "err.STATUS_403",
+  404: "err.STATUS_404",
+  409: "err.STATUS_409",
+  413: "err.STATUS_413",
+  429: "err.STATUS_429",
+  500: "err.STATUS_500",
+  503: "err.STATUS_503",
 }
 
 export function normalizeApiError(error: unknown): ApiError {
@@ -78,16 +76,12 @@ export function normalizeApiError(error: unknown): ApiError {
 
   if (axios.isAxiosError(error)) {
     if (error.code === "ECONNABORTED") {
-      return new ApiError(
-        "Превышено время ожидания ответа от сервера",
-        408,
-        "TIMEOUT"
-      )
+      return new ApiError(translate("err.TIMEOUT"), 408, "TIMEOUT")
     }
 
     if (!error.response) {
       return new ApiError(
-        "Нет соединения с сервером. Проверьте сеть или запуск бэкенда",
+        translate("err.NETWORK_ERROR"),
         0,
         "NETWORK_ERROR"
       )
@@ -100,14 +94,18 @@ export function normalizeApiError(error: unknown): ApiError {
       const code = payload.error.code || "API_ERROR"
       const details = payload.error.details as { banReason?: string } | undefined
 
-      let translatedMessage =
-        BACKEND_ERROR_MESSAGES[code] ??
-        payload.error.message ??
-        STATUS_FALLBACK_MESSAGES[status] ??
-        "Произошла ошибка при обращении к серверу"
+      const errorKey = BACKEND_ERROR_KEY_MAP[code]
+      const statusKey = STATUS_FALLBACK_KEY_MAP[status]
+
+      let translatedMessage = errorKey
+        ? translate(errorKey)
+        : payload.error.message ||
+          (statusKey ? translate(statusKey) : translate("err.SERVER_ERROR"))
 
       if (code === "ACCOUNT_BLOCKED" && details?.banReason) {
-        translatedMessage = `Учётная запись заблокирована: ${details.banReason}`
+        translatedMessage = translate("err.ACCOUNT_BLOCKED_REASON", {
+          reason: details.banReason,
+        })
       }
 
       return new ApiError(
@@ -119,10 +117,11 @@ export function normalizeApiError(error: unknown): ApiError {
       )
     }
 
+    const statusKey = STATUS_FALLBACK_KEY_MAP[status]
     return new ApiError(
-      STATUS_FALLBACK_MESSAGES[status] ??
-        error.message ??
-        "Ошибка при выполнении запроса",
+      statusKey
+        ? translate(statusKey)
+        : error.message || translate("err.REQUEST_ERROR"),
       status,
       "HTTP_ERROR"
     )
@@ -132,7 +131,7 @@ export function normalizeApiError(error: unknown): ApiError {
     return new ApiError(error.message, 500, "UNEXPECTED_ERROR")
   }
 
-  return new ApiError("Неизвестная ошибка", 500, "UNKNOWN_ERROR")
+  return new ApiError(translate("err.UNKNOWN_ERROR"), 500, "UNKNOWN_ERROR")
 }
 
 let unauthorizedHandler: (() => void) | null = null
@@ -177,7 +176,7 @@ api.interceptors.response.use(
         useAuthStore.getState().status === "authenticated"
       useAuthStore.getState().clearAuth()
       if (wasAuthenticated) {
-        toast.error("Сессия истекла. Пожалуйста, войдите снова.")
+        toast.error(translate("err.SESSION_EXPIRED"))
       }
       unauthorizedHandler?.()
     }

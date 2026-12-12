@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { SidebarMenuButton } from "@/components/ui/sidebar"
 import { useLogout } from "@/features/auth/api"
+import { useTranslation } from "@/hooks/use-translation"
 import type { User } from "@/types/api"
 import { formatPhone } from "@/utils/format"
 
@@ -33,6 +34,7 @@ export function UserAccountMenu({
   showName = false,
   variant,
 }: UserAccountMenuProps) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const mode = variant ?? (showName ? "name" : "avatar")
@@ -65,7 +67,7 @@ export function UserAccountMenu({
             />
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">
-                {user.fullName || "Ученик Tindy"}
+                {user.fullName || t("common.studentFallback")}
               </span>
               <span className="truncate text-xs text-muted-foreground">
                 {user.phone ? formatPhone(user.phone) : (user.email ?? "—")}
@@ -76,7 +78,7 @@ export function UserAccountMenu({
         ) : (
           <button
             type="button"
-            aria-label="Меню профиля"
+            aria-label={t("header.profileMenuAria")}
             className={
               mode === "name"
                 ? "flex items-center gap-2.5 rounded-full border border-border bg-card py-1 pr-3 pl-1 text-sm transition-colors hover:border-foreground/20"
@@ -91,7 +93,9 @@ export function UserAccountMenu({
             />
             {mode === "name" && (
               <span className="max-w-36 truncate font-medium">
-                {user.fullName || (user.phone ? formatPhone(user.phone) : user.email) || "Профиль"}
+                {user.fullName ||
+                  (user.phone ? formatPhone(user.phone) : user.email) ||
+                  t("common.profileFallback")}
               </span>
             )}
           </button>
@@ -113,7 +117,7 @@ export function UserAccountMenu({
             />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium">
-                {user.fullName || "Ученик Tindy"}
+                {user.fullName || t("common.studentFallback")}
               </p>
               <p className="truncate text-xs text-muted-foreground">
                 {user.phone ? formatPhone(user.phone) : (user.email ?? "—")}
@@ -125,7 +129,7 @@ export function UserAccountMenu({
         <DropdownMenuItem asChild>
           <Link to="/account" className="cursor-pointer rounded-xl">
             <LayoutDashboard className="mr-2 size-4" />
-            Моё обучение
+            {t("header.myLearning")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
@@ -134,13 +138,13 @@ export function UserAccountMenu({
             className="cursor-pointer rounded-xl"
           >
             <Award className="mr-2 size-4" />
-            Сертификаты
+            {t("header.certificates")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link to="/account/settings" className="cursor-pointer rounded-xl">
             <Settings className="mr-2 size-4" />
-            Настройки профиля
+            {t("header.profileSettings")}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -149,7 +153,7 @@ export function UserAccountMenu({
           className="cursor-pointer rounded-xl text-destructive focus:text-destructive"
         >
           <LogOut className="mr-2 size-4" />
-          Выйти
+          {t("common.logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

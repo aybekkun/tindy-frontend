@@ -9,6 +9,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { useTranslation } from "@/hooks/use-translation"
 
 interface LessonProgramDrawerProps {
   open: boolean
@@ -23,6 +24,8 @@ export function LessonProgramDrawer({
   courseTitle,
   children,
 }: LessonProgramDrawerProps) {
+  const { t } = useTranslation()
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
@@ -30,16 +33,16 @@ export function LessonProgramDrawer({
           variant="outline"
           size="sm"
           className="lg:hidden"
-          aria-label="Содержание курса"
+          aria-label={t("lesson.contentsAria")}
         >
           <ListVideo className="size-4" />
-          <span className="hidden sm:inline">Содержание</span>
+          <span className="hidden sm:inline">{t("lesson.contents")}</span>
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="w-[88%] p-0 sm:max-w-sm">
-        <SheetTitle className="sr-only">Содержание курса</SheetTitle>
+        <SheetTitle className="sr-only">{t("lesson.contentsAria")}</SheetTitle>
         <SheetDescription className="sr-only">
-          Уроки курса {courseTitle}
+          {t("lesson.courseLessonsSr", { title: courseTitle })}
         </SheetDescription>
         {children}
       </SheetContent>

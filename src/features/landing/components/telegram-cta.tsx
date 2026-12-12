@@ -1,18 +1,21 @@
-import { Link } from "@tanstack/react-router"
-import { ArrowRight, Phone, Send } from "lucide-react"
+import { ArrowRight, MessageCircle, Send } from "lucide-react"
 
 import { BlurFade } from "@/components/magicui/blur-fade"
 import { Aurora } from "@/components/reactbits/aurora"
 import { Particles } from "@/components/reactbits/particles"
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/hooks/use-translation"
 import type { SiteSettingsDto } from "@/types/api"
 
 interface TelegramCtaProps {
-  settings: SiteSettingsDto
+  settings?: SiteSettingsDto
 }
 
+const COMMUNITY_TELEGRAM_URL = "https://t.me/tindyuz"
+
 export function TelegramCta({ settings }: TelegramCtaProps) {
-  const phoneHref = `tel:${settings.supportPhone.replace(/[^\d+]/g, "")}`
+  const { t } = useTranslation()
+  const supportTelegram = settings?.supportTelegram ?? "https://t.me/aybekkun"
 
   return (
     <section className="frame-container pb-3 sm:pb-5">
@@ -27,12 +30,11 @@ export function TelegramCta({ settings }: TelegramCtaProps) {
                 <Send className="size-5 text-highlight" />
               </span>
               <h2 className="font-display text-display-lg font-semibold">
-                Старт за 10 секунд через Telegram.
+                {t("landing.telegram.title")}
               </h2>
             </div>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-inverse-foreground/75 sm:mt-4 sm:text-lg">
-              Никаких длинных анкет: входи в один клик через @tindy_auth_bot
-              или напиши нам, чтобы подобрать программу под твой уровень.
+              {t("landing.telegram.subtitle")}
             </p>
           </div>
 
@@ -43,10 +45,14 @@ export function TelegramCta({ settings }: TelegramCtaProps) {
               className="w-full sm:w-auto"
               asChild
             >
-              <Link to="/login">
-                Войти через Telegram
+              <a
+                href={COMMUNITY_TELEGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("landing.telegram.cta")}
                 <ArrowRight />
-              </Link>
+              </a>
             </Button>
             <Button
               size="xl"
@@ -54,9 +60,13 @@ export function TelegramCta({ settings }: TelegramCtaProps) {
               className="w-full sm:w-auto"
               asChild
             >
-              <a href={phoneHref}>
-                <Phone />
-                {settings.supportPhone}
+              <a
+                href={supportTelegram}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle />
+                {t("landing.telegram.supportCta")}
               </a>
             </Button>
           </div>

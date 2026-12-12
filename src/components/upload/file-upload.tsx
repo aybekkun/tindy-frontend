@@ -10,6 +10,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { resolveAssetUrl } from "@/config/env"
+import { useTranslation } from "@/hooks/use-translation"
 import { formatFileSize } from "@/utils/format"
 
 import type { FileUploadProps, UploadFileItem } from "./types"
@@ -25,10 +26,12 @@ export function FileUpload({
   maxCount = 5,
   maxSizeMb = 5,
   accept = DEFAULT_ACCEPT,
-  buttonText = "Прикрепить файл",
+  buttonText,
   multiple = true,
   disabled = false,
 }: FileUploadProps) {
+  const { t, currentLang } = useTranslation()
+  const resolvedButtonText = buttonText ?? t("upload.attachFile")
   const inputRef = React.useRef<HTMLInputElement>(null)
   const { validateFile } = useUpload({ maxSizeMb })
 
@@ -63,7 +66,7 @@ export function FileUpload({
       : validFiles.length
 
     if (validFiles.length > remaining) {
-      toast.error(`Максимум ${maxCount} файлов`)
+      toast.error(t("upload.maxFiles", { max: maxCount }))
     }
 
     const accepted = validFiles
@@ -107,7 +110,7 @@ export function FileUpload({
           onClick={() => inputRef.current?.click()}
         >
           <UploadIcon />
-          {buttonText}
+          {resolvedButtonText}
         </Button>
       ) : null}
 
@@ -130,7 +133,7 @@ export function FileUpload({
                     {file.name}
                   </span>
                   <span className="shrink-0 text-muted-foreground">
-                    ({formatFileSize(file.size)})
+                    ({formatFileSize(file.size, currentLang)})
                   </span>
                   <ExternalLinkIcon className="size-3 shrink-0 text-muted-foreground" />
                 </a>
@@ -141,7 +144,7 @@ export function FileUpload({
                     {file.name}
                   </span>
                   <span className="shrink-0 text-muted-foreground">
-                    ({formatFileSize(file.size)})
+                    ({formatFileSize(file.size, currentLang)})
                   </span>
                 </div>
               )}
@@ -151,7 +154,7 @@ export function FileUpload({
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={`Удалить файл ${file.name}`}
+                  aria-label={t("upload.deleteFileAria", { name: file.name })}
                   onClick={() => void handleRemove(index, file)}
                 >
                   <Trash2Icon className="text-destructive" />

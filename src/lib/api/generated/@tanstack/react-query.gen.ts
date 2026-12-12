@@ -4,8 +4,8 @@ import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOption
 import type { AxiosError } from 'axios';
 
 import { client } from '../client.gen';
-import { completeLesson, downloadLessonAttachment, getCourseBySlug, getCourseProgress, getHealth, getLandingPage, getLessonById, getLiveness, getMe, getMyLearningOverview, getReadiness, getSiteSettings, issueCertificate, listCourses, listMyCertificates, listMyEnrolledCourses, listMyQuizAttempts, listMySessions, type Options, revokeMySession, submitQuizAttempt, uncompleteLesson, updateLessonStudyState, updateMyProfile, verifyCertificate } from '../sdk.gen';
-import type { CompleteLessonData, CompleteLessonError, CompleteLessonResponse, DownloadLessonAttachmentData, DownloadLessonAttachmentError, GetCourseBySlugData, GetCourseBySlugError, GetCourseBySlugResponse, GetCourseProgressData, GetCourseProgressError, GetCourseProgressResponse, GetHealthData, GetHealthError, GetHealthResponse, GetLandingPageData, GetLandingPageResponse, GetLessonByIdData, GetLessonByIdError, GetLessonByIdResponse, GetLivenessData, GetLivenessResponse, GetMeData, GetMeError, GetMeResponse, GetMyLearningOverviewData, GetMyLearningOverviewError, GetMyLearningOverviewResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetSiteSettingsData, GetSiteSettingsResponse, IssueCertificateData, IssueCertificateError, IssueCertificateResponse, ListCoursesData, ListCoursesError, ListCoursesResponse, ListMyCertificatesData, ListMyCertificatesError, ListMyCertificatesResponse, ListMyEnrolledCoursesData, ListMyEnrolledCoursesError, ListMyEnrolledCoursesResponse, ListMyQuizAttemptsData, ListMyQuizAttemptsError, ListMyQuizAttemptsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RevokeMySessionData, RevokeMySessionError, RevokeMySessionResponse, SubmitQuizAttemptData, SubmitQuizAttemptError, SubmitQuizAttemptResponse, UncompleteLessonData, UncompleteLessonError, UncompleteLessonResponse, UpdateLessonStudyStateData, UpdateLessonStudyStateError, UpdateLessonStudyStateResponse, UpdateMyProfileData, UpdateMyProfileError, UpdateMyProfileResponse, VerifyCertificateData, VerifyCertificateError, VerifyCertificateResponse } from '../types.gen';
+import { completeLesson, createPaymeCheckout, downloadLessonAttachment, getCourseBySlug, getCourseProgress, getHealth, getLandingPage, getLessonById, getLiveness, getMe, getMyLearningOverview, getPaymeOrderStatus, getReadiness, getSiteSettings, issueCertificate, listCourses, listMyCertificates, listMyEnrolledCourses, listMyQuizAttempts, listMySessions, type Options, revokeMySession, setMyPassword, submitQuizAttempt, uncompleteLesson, updateLessonStudyState, updateMyProfile, verifyCertificate } from '../sdk.gen';
+import type { CompleteLessonData, CompleteLessonError, CompleteLessonResponse, CreatePaymeCheckoutData, CreatePaymeCheckoutError, CreatePaymeCheckoutResponse, DownloadLessonAttachmentData, DownloadLessonAttachmentError, GetCourseBySlugData, GetCourseBySlugError, GetCourseBySlugResponse, GetCourseProgressData, GetCourseProgressError, GetCourseProgressResponse, GetHealthData, GetHealthError, GetHealthResponse, GetLandingPageData, GetLandingPageResponse, GetLessonByIdData, GetLessonByIdError, GetLessonByIdResponse, GetLivenessData, GetLivenessResponse, GetMeData, GetMeError, GetMeResponse, GetMyLearningOverviewData, GetMyLearningOverviewError, GetMyLearningOverviewResponse, GetPaymeOrderStatusData, GetPaymeOrderStatusError, GetPaymeOrderStatusResponse, GetReadinessData, GetReadinessError, GetReadinessResponse, GetSiteSettingsData, GetSiteSettingsResponse, IssueCertificateData, IssueCertificateError, IssueCertificateResponse, ListCoursesData, ListCoursesError, ListCoursesResponse, ListMyCertificatesData, ListMyCertificatesError, ListMyCertificatesResponse, ListMyEnrolledCoursesData, ListMyEnrolledCoursesError, ListMyEnrolledCoursesResponse, ListMyQuizAttemptsData, ListMyQuizAttemptsError, ListMyQuizAttemptsResponse, ListMySessionsData, ListMySessionsError, ListMySessionsResponse, RevokeMySessionData, RevokeMySessionError, RevokeMySessionResponse, SetMyPasswordData, SetMyPasswordError, SetMyPasswordResponse, SubmitQuizAttemptData, SubmitQuizAttemptError, SubmitQuizAttemptResponse, UncompleteLessonData, UncompleteLessonError, UncompleteLessonResponse, UpdateLessonStudyStateData, UpdateLessonStudyStateError, UpdateLessonStudyStateResponse, UpdateMyProfileData, UpdateMyProfileError, UpdateMyProfileResponse, VerifyCertificateData, VerifyCertificateError, VerifyCertificateResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseURL' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -168,6 +168,25 @@ export const revokeMySessionMutation = (options?: Partial<Options<RevokeMySessio
     const mutationOptions: UseMutationOptions<RevokeMySessionResponse, AxiosError<RevokeMySessionError>, Options<RevokeMySessionData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await revokeMySession({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set initial password for OAuth or Telegram user
+ *
+ * Allows an authenticated user without an existing password to set their initial password.
+ */
+export const setMyPasswordMutation = (options?: Partial<Options<SetMyPasswordData>>): UseMutationOptions<SetMyPasswordResponse, AxiosError<SetMyPasswordError>, Options<SetMyPasswordData>> => {
+    const mutationOptions: UseMutationOptions<SetMyPasswordResponse, AxiosError<SetMyPasswordError>, Options<SetMyPasswordData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setMyPassword({
                 ...options,
                 ...fnOptions,
                 throwOnError: true
@@ -572,4 +591,43 @@ export const verifyCertificateOptions = (options: Options<VerifyCertificateData>
         return data;
     },
     queryKey: verifyCertificateQueryKey(options)
+});
+
+/**
+ * Create Payme checkout order for a course
+ *
+ * Creates (or reuses) a Payme payment order and returns checkout redirect URL, or enrolls immediately for free courses.
+ */
+export const createPaymeCheckoutMutation = (options?: Partial<Options<CreatePaymeCheckoutData>>): UseMutationOptions<CreatePaymeCheckoutResponse, AxiosError<CreatePaymeCheckoutError>, Options<CreatePaymeCheckoutData>> => {
+    const mutationOptions: UseMutationOptions<CreatePaymeCheckoutResponse, AxiosError<CreatePaymeCheckoutError>, Options<CreatePaymeCheckoutData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createPaymeCheckout({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getPaymeOrderStatusQueryKey = (options: Options<GetPaymeOrderStatusData>) => createQueryKey('getPaymeOrderStatus', options);
+
+/**
+ * Get Payme payment order status
+ *
+ * Returns current status of a Payme payment order owned by the authenticated student (or admin).
+ */
+export const getPaymeOrderStatusOptions = (options: Options<GetPaymeOrderStatusData>) => queryOptions<GetPaymeOrderStatusResponse, AxiosError<GetPaymeOrderStatusError>, GetPaymeOrderStatusResponse, ReturnType<typeof getPaymeOrderStatusQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPaymeOrderStatus({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPaymeOrderStatusQueryKey(options)
 });

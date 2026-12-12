@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react"
 import { ContactPurchaseDialog } from "@/components/shared/contact-purchase-dialog"
 import { RichTextViewer } from "@/components/shared/rich-text-viewer"
 import { UserAvatar } from "@/components/shared/user-avatar"
+import { useTranslation } from "@/hooks/use-translation"
 import type { CourseDetailDto } from "@/types/api"
 import { LESSON_FORMS, pluralize, SECTION_FORMS } from "@/utils/format"
 
@@ -17,6 +18,7 @@ interface CourseDetailsProps {
 }
 
 export function CourseDetails({ course }: CourseDetailsProps) {
+  const { t, currentLang } = useTranslation()
   const [purchaseOpen, setPurchaseOpen] = useState(false)
 
   const flatLessons = [
@@ -35,14 +37,14 @@ export function CourseDetails({ course }: CourseDetailsProps) {
   return (
     <main className="page-container pt-4 pb-16 sm:pt-10 sm:pb-28">
       <nav
-        aria-label="Навигация"
+        aria-label={t("course.detail.breadcrumbAria")}
         className="flex items-center gap-1.5 text-sm text-muted-foreground"
       >
         <Link
           to="/courses"
           className="rounded-sm transition-colors hover:text-foreground"
         >
-          Курсы
+          {t("header.courses")}
         </Link>
         <ChevronRight className="size-3.5 shrink-0" />
         <span className="truncate text-foreground">{course.title}</span>
@@ -60,8 +62,7 @@ export function CourseDetails({ course }: CourseDetailsProps) {
         <div className="min-w-0">
           {course.status === "DELETED" || course.status === "ARCHIVED" ? (
             <div className="mb-5 rounded-2xl border border-border bg-secondary/70 px-4 py-3 text-sm text-muted-foreground">
-              Курс скрыт из общего каталога, но твой доступ к урокам и
-              материалам сохранён.
+              {t("course.detail.hiddenNotice")}
             </div>
           ) : null}
 
@@ -97,7 +98,7 @@ export function CourseDetails({ course }: CourseDetailsProps) {
           {course.fullDescriptionHtml && (
             <section className="mt-9 sm:mt-12">
               <h2 className="font-display text-display-md font-medium">
-                О курсе
+                {t("course.detail.about")}
               </h2>
               <div className="mt-5">
                 <RichTextViewer html={course.fullDescriptionHtml} />
@@ -108,13 +109,21 @@ export function CourseDetails({ course }: CourseDetailsProps) {
           <section className="mt-9 sm:mt-12">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
               <h2 className="font-display text-display-md font-medium">
-                Программа курса
+                {t("course.detail.program")}
               </h2>
               {flatLessons.length > 0 && (
                 <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <span>{pluralize(flatLessons.length, LESSON_FORMS)}</span>
+                  <span>
+                    {pluralize(flatLessons.length, LESSON_FORMS, currentLang)}
+                  </span>
                   {course.sections.length > 0 && (
-                    <span>{pluralize(course.sections.length, SECTION_FORMS)}</span>
+                    <span>
+                      {pluralize(
+                        course.sections.length,
+                        SECTION_FORMS,
+                        currentLang
+                      )}
+                    </span>
                   )}
                 </div>
               )}
@@ -130,7 +139,7 @@ export function CourseDetails({ course }: CourseDetailsProps) {
                 />
               ) : (
                 <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
-                  Уроки по этому курсу скоро будут добавлены.
+                  {t("course.detail.noLessonsYet")}
                 </div>
               )}
             </div>
@@ -141,6 +150,8 @@ export function CourseDetails({ course }: CourseDetailsProps) {
       <ContactPurchaseDialog
         open={purchaseOpen}
         onOpenChange={setPurchaseOpen}
+        courseId={course.id}
+        courseSlug={course.slug}
         courseTitle={course.title}
         price={course.price}
         discountPrice={course.discountPrice}

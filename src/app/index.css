@@ -1,15 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/inter";
-
-@font-face {
-  font-family: "Onest";
-  src: url("../assets/fonts/Onest/Onest.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
 
 @font-face {
   font-family: "Geist";
@@ -39,14 +30,6 @@
   font-family: "Geist";
   src: url("../assets/fonts/Geist/Geist-Bold.woff2") format("woff2");
   font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "EB Garamond";
-  src: url("../assets/fonts/EBGaramond/EBGaramond.woff2") format("woff2");
-  font-weight: 400 800;
   font-style: normal;
   font-display: swap;
 }
@@ -145,10 +128,10 @@
 }
 
 @theme inline {
-  --font-sans: "Geist", "Inter Variable", system-ui, sans-serif;
-  --font-display: "Onest", "Geist", system-ui, sans-serif;
-  --font-heading: "Onest", "Geist", system-ui, sans-serif;
-  --font-serif: "EB Garamond", Georgia, serif;
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-heading: "Geist", system-ui, sans-serif;
+  --font-serif: "Geist", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --text-display-2xl: clamp(2.5rem, 1.3rem + 3.6vw, 4.5rem);

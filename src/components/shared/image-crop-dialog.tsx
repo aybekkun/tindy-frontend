@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useTranslation } from "@/hooks/use-translation"
 import { cropImageToFile, type CropAreaPixels } from "./crop-image.utils"
 
 interface ImageCropDialogProps {
@@ -34,8 +35,8 @@ export function ImageCropDialog({
   open,
   imageSrc,
   fileName,
-  title = "Обрезка фотографии",
-  description = "Перетащите область и настройте масштаб перед сохранением.",
+  title,
+  description,
   aspect,
   cropShape = "round",
   maxWidth = 512,
@@ -44,6 +45,9 @@ export function ImageCropDialog({
   onOpenChange,
   onConfirm,
 }: ImageCropDialogProps) {
+  const { t } = useTranslation()
+  const resolvedTitle = title ?? t("crop.defaultTitle")
+  const resolvedDescription = description ?? t("crop.defaultDesc")
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
   const [rotation, setRotation] = useState(0)
@@ -71,9 +75,7 @@ export function ImageCropDialog({
       onConfirm(file)
       onOpenChange(false)
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Не удалось обрезать изображение"
-      )
+      toast.error(err instanceof Error ? err.message : t("crop.error"))
     } finally {
       setProcessing(false)
     }
@@ -83,8 +85,8 @@ export function ImageCropDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{resolvedTitle}</DialogTitle>
+          <DialogDescription>{resolvedDescription}</DialogDescription>
         </DialogHeader>
 
         {imageSrc && (
@@ -115,7 +117,7 @@ export function ImageCropDialog({
                 step={0.05}
                 value={zoom}
                 onChange={(e) => setZoom(Number(e.target.value))}
-                aria-label="Масштаб"
+                aria-label={t("crop.zoomAria")}
                 className="h-2 w-full cursor-pointer accent-primary"
               />
               <ZoomIn className="size-4 shrink-0 text-muted-foreground" />
@@ -152,7 +154,7 @@ export function ImageCropDialog({
                 onClick={handleReset}
               >
                 <Undo2 className="size-4" />
-                Сбросить
+                {t("common.reset")}
               </Button>
             </div>
           </div>
@@ -164,14 +166,14 @@ export function ImageCropDialog({
             variant="outline"
             onClick={() => onOpenChange(false)}
           >
-            Отмена
+            {t("common.cancel")}
           </Button>
           <Button
             type="button"
             isLoading={processing}
             onClick={() => void handleApply()}
           >
-            Применить
+            {t("common.apply")}
           </Button>
         </DialogFooter>
       </DialogContent>

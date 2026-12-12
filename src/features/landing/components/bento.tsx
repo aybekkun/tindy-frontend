@@ -24,79 +24,79 @@ import {
 } from "@/components/magicui/terminal"
 import { Aurora } from "@/components/reactbits/aurora"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { useTranslation } from "@/hooks/use-translation"
 import type { LandingCourseSummary } from "@/types/api"
 import { LESSON_FORMS, pluralize } from "@/utils/format"
 
 interface BentoProps {
   courses: LandingCourseSummary[]
+  isLoading?: boolean
 }
 
-const PILLARS = [
-  {
-    step: "01",
-    title: "Модульная система",
-    description:
-      "Темы выстроены от базовых концепций к масштабированию — никаких разрозненных роликов.",
-    icon: InfinityIcon,
-  },
-  {
-    step: "02",
-    title: "Готовые шаблоны",
-    description:
-      "Забирай стартовые репозитории, SQL-скрипты и шпаргалки прямо внутри урока.",
-    icon: Layers,
-  },
-  {
-    step: "03",
-    title: "Умный трекинг",
-    description:
-      "Платформа фиксирует пройденные темы, баллы за тесты и точный процент готовности.",
-    icon: Award,
-  },
-  {
-    step: "04",
-    title: "Учёба в потоке",
-    description:
-      "Повторяй теорию со смартфона в дороге и переходи к коду дома на ноутбуке.",
-    icon: Smartphone,
-  },
-] as const
+export function Bento({ courses, isLoading = false }: BentoProps) {
+  const { t, currentLang } = useTranslation()
 
-const RESOURCE_FILES = [
-  {
-    name: "architecture-checklist.pdf",
-    meta: "Конспект и схема API, 240 КБ",
-  },
-  {
-    name: "zod-contracts-guide.pdf",
-    meta: "Шпаргалка по валидации, 180 КБ",
-  },
-  {
-    name: "prisma-indexes.sql",
-    meta: "SQL-скрипты урока, 42 КБ",
-  },
-  {
-    name: "starter-template.zip",
-    meta: "Исходный код проекта, 1.4 МБ",
-  },
-]
+  const pillars = [
+    {
+      step: "01",
+      title: t("landing.bento.pillar1Title"),
+      description: t("landing.bento.pillar1Desc"),
+      icon: InfinityIcon,
+    },
+    {
+      step: "02",
+      title: t("landing.bento.pillar2Title"),
+      description: t("landing.bento.pillar2Desc"),
+      icon: Layers,
+    },
+    {
+      step: "03",
+      title: t("landing.bento.pillar3Title"),
+      description: t("landing.bento.pillar3Desc"),
+      icon: Award,
+    },
+    {
+      step: "04",
+      title: t("landing.bento.pillar4Title"),
+      description: t("landing.bento.pillar4Desc"),
+      icon: Smartphone,
+    },
+  ] as const
 
-export function Bento({ courses }: BentoProps) {
+  const resourceFiles = [
+    {
+      name: "architecture-checklist.pdf",
+      meta: t("landing.bento.file1Meta"),
+    },
+    {
+      name: "zod-contracts-guide.pdf",
+      meta: t("landing.bento.file2Meta"),
+    },
+    {
+      name: "prisma-indexes.sql",
+      meta: t("landing.bento.file3Meta"),
+    },
+    {
+      name: "starter-template.zip",
+      meta: t("landing.bento.file4Meta"),
+    },
+  ]
+
   const repeat =
     courses.length > 0
       ? Math.min(8, Math.max(3, Math.ceil(8 / courses.length)))
       : 0
 
   return (
-    <section className="page-container pb-14 sm:pb-24 lg:pb-28">
+    <section className="page-container pt-10 pb-6 sm:pt-14 sm:pb-10 lg:pt-16 lg:pb-12">
       <BlurFade className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-display text-display-lg font-semibold tracking-tight">
-            Платформа для системного роста
+            {t("landing.bento.title")}
           </h2>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Рабочее пространство без лишнего шума: структура программы, файлы
-            разработчика и аналитика прогресса.
+            {t("landing.bento.subtitle")}
           </p>
         </div>
 
@@ -106,14 +106,14 @@ export function Bento({ courses }: BentoProps) {
           asChild
         >
           <Link to="/courses">
-            Открыть каталог
+            {t("landing.bento.openCatalog")}
             <ArrowRight />
           </Link>
         </Button>
       </BlurFade>
 
       <div className="mt-8 grid grid-cols-1 divide-y divide-border border-y border-border sm:mt-10 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x [&>*:nth-child(even)]:sm:border-l [&>*:nth-child(n+3)]:sm:border-t lg:[&>*]:border-t-0 lg:[&>*]:border-l-0">
-        {PILLARS.map((pillar, idx) => {
+        {pillars.map((pillar, idx) => {
           const Icon = pillar.icon
           return (
             <BlurFade
@@ -168,14 +168,13 @@ export function Bento({ courses }: BentoProps) {
           <div className="grid grid-cols-1 items-center gap-6 p-5 sm:gap-8 sm:p-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:p-14">
             <div className="min-w-0">
               <AnimatedShinyText className="inline-flex items-center gap-2 text-sm font-medium text-highlight">
-                Личный трек разработчика
+                {t("landing.bento.trackBadge")}
               </AnimatedShinyText>
               <h3 className="mt-3 font-display text-display-md font-semibold tracking-tight text-inverse-foreground">
-                От первой строки кода до уверенного оффера
+                {t("landing.bento.trackTitle")}
               </h3>
               <p className="mt-3 text-base leading-relaxed text-inverse-foreground/75">
-                Отслеживай динамику по каждому модулю, возвращайся к сложным
-                разборам и закрывай пробелы перед техническим интервью.
+                {t("landing.bento.trackSubtitle")}
               </p>
 
               <ul className="mt-6 divide-y divide-inverse-foreground/10 border-t border-inverse-foreground/10 text-sm">
@@ -183,10 +182,10 @@ export function Bento({ courses }: BentoProps) {
                   <FileText className="mt-0.5 size-4 shrink-0 text-highlight" />
                   <div>
                     <p className="font-medium text-inverse-foreground">
-                      Исходники и конфиги
+                      {t("landing.bento.trackItem1Title")}
                     </p>
                     <p className="mt-0.5 text-inverse-foreground/70">
-                      Архивы проектов, индексы БД и контракты API под рукой.
+                      {t("landing.bento.trackItem1Desc")}
                     </p>
                   </div>
                 </li>
@@ -194,10 +193,10 @@ export function Bento({ courses }: BentoProps) {
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-highlight" />
                   <div>
                     <p className="font-medium text-inverse-foreground">
-                      Оценка понимания темы
+                      {t("landing.bento.trackItem2Title")}
                     </p>
                     <p className="mt-0.5 text-inverse-foreground/70">
-                      Автопроверка квизов с разбором ошибок и историей попыток.
+                      {t("landing.bento.trackItem2Desc")}
                     </p>
                   </div>
                 </li>
@@ -205,31 +204,34 @@ export function Bento({ courses }: BentoProps) {
                   <Laptop className="mt-0.5 size-4 shrink-0 text-highlight" />
                   <div>
                     <p className="font-medium text-inverse-foreground">
-                      Единая облачная сессия
+                      {t("landing.bento.trackItem3Title")}
                     </p>
                     <p className="mt-0.5 text-inverse-foreground/70">
-                      Прогресс мгновенно подтягивается на ноутбуке и телефоне.
+                      {t("landing.bento.trackItem3Desc")}
                     </p>
                   </div>
                 </li>
               </ul>
             </div>
 
-            <Terminal className="min-w-0 border-inverse-foreground/15 bg-black/45 shadow-lifted">
+            <Terminal
+              key={currentLang}
+              className="min-w-0 border-inverse-foreground/15 bg-black/45 shadow-lifted"
+            >
               <TypingAnimation className="text-highlight">
-                {"> tindy progress --course typescript-fastify"}
+                {t("landing.bento.termCmd")}
               </TypingAnimation>
               <AnimatedSpan className="text-inverse-foreground/90">
-                {"✔ Модуль 1 завершён: 2 / 2 урока"}
+                {t("landing.bento.termLine1")}
               </AnimatedSpan>
               <AnimatedSpan className="text-inverse-foreground/90">
-                {"✔ Материалы урока скачаны"}
+                {t("landing.bento.termLine2")}
               </AnimatedSpan>
               <AnimatedSpan className="text-inverse-foreground/90">
-                {"✔ Итоговый тест сдан (100 баллов)"}
+                {t("landing.bento.termLine3")}
               </AnimatedSpan>
               <AnimatedSpan className="text-highlight">
-                {"ℹ Прогресс: 100%, курс полностью завершён."}
+                {t("landing.bento.termLine4")}
               </AnimatedSpan>
             </Terminal>
           </div>
@@ -237,7 +239,25 @@ export function Bento({ courses }: BentoProps) {
       </BlurFade>
 
       <div className="mt-10 space-y-4 sm:mt-12">
-        {courses.length > 0 && (
+        {isLoading ? (
+          <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+            <div className="flex gap-4">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="flex w-64 shrink-0 flex-col justify-between rounded-2xl border border-border bg-card p-4 shadow-card sm:w-80 sm:p-5"
+                >
+                  <div>
+                    <Skeleton className="h-3.5 w-20" />
+                    <Skeleton className="mt-2.5 h-5 w-4/5" />
+                    <Skeleton className="mt-1.5 h-5 w-3/5" />
+                  </div>
+                  <Skeleton className="mt-4 h-3 w-28" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : courses.length > 0 ? (
           <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
             <Marquee
               pauseOnHover
@@ -255,7 +275,7 @@ export function Bento({ courses }: BentoProps) {
                   <div>
                     <p className="inline-flex items-center gap-1.5 text-xs font-medium text-brand">
                       <BookOpen className="size-3.5" />
-                      {pluralize(course.lessonsCount, LESSON_FORMS)}
+                      {pluralize(course.lessonsCount, LESSON_FORMS, currentLang)}
                     </p>
                     <p className="mt-2 line-clamp-2 font-display text-base leading-snug font-semibold text-foreground">
                       {course.title}
@@ -268,7 +288,7 @@ export function Bento({ courses }: BentoProps) {
               ))}
             </Marquee>
           </div>
-        )}
+        ) : null}
 
         <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
           <Marquee
@@ -278,7 +298,7 @@ export function Bento({ courses }: BentoProps) {
             className="p-0"
             style={{ ["--duration" as string]: "32s" }}
           >
-            {RESOURCE_FILES.map((file) => (
+            {resourceFiles.map((file) => (
               <div
                 key={file.name}
                 className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs shadow-xs sm:px-4 sm:py-2"
@@ -296,7 +316,7 @@ export function Bento({ courses }: BentoProps) {
 
       <BlurFade delay={0.08}>
         <h2 className="pt-10 text-center font-display text-display-xl font-semibold text-foreground sm:pt-16 lg:pt-20">
-          Учись на практике. Выходи в продакшен.
+          {t("landing.bento.closingTitle")}
         </h2>
       </BlurFade>
     </section>

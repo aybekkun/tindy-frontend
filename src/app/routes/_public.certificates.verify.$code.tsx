@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { resolveSiteUrl } from "@/config/env"
 import { CertificateCard } from "@/features/certificates/components/certificate-card"
+import { useTranslation } from "@/hooks/use-translation"
 import { verifyCertificateOptions } from "@/lib/api/generated/@tanstack/react-query.gen"
 import { normalizeApiError } from "@/lib/api-client"
 
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/_public/certificates/verify/$code")({
 })
 
 function VerifyCertificatePage() {
+  const { t } = useTranslation()
   const { code } = Route.useParams()
 
   const verifyQuery = useQuery({
@@ -25,7 +27,7 @@ function VerifyCertificatePage() {
   if (verifyQuery.isPending) {
     return (
       <div className="page-container py-16">
-        <Seo title="Проверка сертификата" noIndex />
+        <Seo title={t("cert.verify.loadingTitle")} noIndex />
         <Skeleton className="mx-auto h-72 max-w-3xl rounded-3xl" />
       </div>
     )
@@ -37,17 +39,17 @@ function VerifyCertificatePage() {
     const err = normalizeApiError(verifyQuery.error)
     return (
       <main className="page-container py-20">
-        <Seo title="Сертификат не найден" noIndex />
+        <Seo title={t("cert.verify.notFoundTitle")} noIndex />
         <div className="mx-auto max-w-lg rounded-3xl border border-destructive/30 bg-card p-8 text-center">
           <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-destructive-soft text-destructive">
             <ShieldAlert className="size-6" />
           </span>
           <h1 className="mt-5 font-display text-2xl font-medium">
-            Сертификат не найден
+            {t("cert.verify.notFoundTitle")}
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">{err.message}</p>
           <Button className="mt-6" asChild>
-            <Link to="/courses">Перейти к курсам</Link>
+            <Link to="/courses">{t("cert.verify.goCourses")}</Link>
           </Button>
         </div>
       </main>
@@ -57,13 +59,21 @@ function VerifyCertificatePage() {
   return (
     <main className="page-container py-8 sm:py-16">
       <Seo
-        title={`Сертификат: ${certificate.studentFullName} — ${certificate.courseTitle}`}
-        description={`Подтверждение подлинности именного сертификата № ${certificate.code} по курсу «${certificate.courseTitle}» на платформе Tindy.`}
+        title={t("cert.verify.seoTitle", {
+          name: certificate.studentFullName,
+          course: certificate.courseTitle,
+        })}
+        description={t("cert.verify.seoDesc", {
+          code: certificate.code,
+          course: certificate.courseTitle,
+        })}
         canonicalPath={`/certificates/verify/${certificate.code}`}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "EducationalOccupationalCredential",
-          name: `Сертификат о завершении курса «${certificate.courseTitle}»`,
+          name: t("cert.verify.credentialName", {
+            course: certificate.courseTitle,
+          }),
           credentialCategory: "certificate",
           identifier: certificate.code,
           dateCreated: certificate.issuedAt,
@@ -80,10 +90,10 @@ function VerifyCertificatePage() {
           <ShieldCheck className="mt-0.5 size-6 shrink-0 text-success sm:mt-0" />
           <div className="min-w-0">
             <p className="font-display font-medium text-foreground">
-              Сертификат подлинный и подтверждён платформой Tindy
+              {t("cert.verify.validTitle")}
             </p>
             <p className="text-xs break-all text-muted-foreground">
-              Код верификации: {certificate.code}
+              {t("cert.verify.codeLabel", { code: certificate.code })}
             </p>
           </div>
         </div>
@@ -96,7 +106,7 @@ function VerifyCertificatePage() {
               to="/courses/$slug"
               params={{ slug: certificate.courseSlug }}
             >
-              Открыть страницу курса
+              {t("cert.verify.openCourse")}
             </Link>
           </Button>
         </div>

@@ -25,6 +25,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { useTranslation } from "@/hooks/use-translation"
 import { useAuthStore } from "@/stores/auth-store"
 import type {
   CourseProgramLessonDto,
@@ -47,6 +48,7 @@ export function LessonSidebar({
   activeLessonId,
   onLockedClick,
 }: LessonSidebarProps) {
+  const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const { setOpenMobile } = useSidebar()
 
@@ -78,7 +80,8 @@ export function LessonSidebar({
                 params={{ slug: course.slug }}
                 onClick={closeMobile}
               >
-                <ArrowLeft className="size-4" />К курсу
+                <ArrowLeft className="size-4" />
+                {t("lesson.toCourse")}
               </Link>
             </Button>
           </SidebarMenuItem>
@@ -88,8 +91,10 @@ export function LessonSidebar({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>
-                Пройдено {course.completedLessonsCount} из{" "}
-                {course.totalLessonsCount}
+                {t("course.aside.completedCount", {
+                  done: course.completedLessonsCount,
+                  total: course.totalLessonsCount,
+                })}
               </span>
               <span className="font-medium text-foreground tabular-nums">
                 {course.progressPercent}%
@@ -160,7 +165,7 @@ export function LessonSidebar({
                   to="/login"
                   search={{ redirect: `/lesson/${activeLessonId}` }}
                 >
-                  Войти через Telegram
+                  {t("common.loginTelegram")}
                 </Link>
               </Button>
             )}

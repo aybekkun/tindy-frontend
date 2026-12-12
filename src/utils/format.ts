@@ -1,4 +1,6 @@
-const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
+import { getCurrentLang, translate, type AppLang } from "@/lib/i18n"
+
+const ruDateFormatter = new Intl.DateTimeFormat("ru-RU", {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
@@ -6,25 +8,78 @@ const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
   minute: "2-digit",
 })
 
-const shortDateFormatter = new Intl.DateTimeFormat("ru-RU", {
+const uzDateFormatter = new Intl.DateTimeFormat("uz-Latn-UZ", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+})
+
+const ruShortDateFormatter = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   month: "short",
   year: "numeric",
 })
 
-const numberFormatter = new Intl.NumberFormat("ru-RU")
+const uzShortDateFormatter = new Intl.DateTimeFormat("uz-Latn-UZ", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+})
+
+const QQ_SHORT_MONTHS = [
+  "yan",
+  "fev",
+  "mar",
+  "apr",
+  "may",
+  "iyun",
+  "iyul",
+  "avg",
+  "sen",
+  "okt",
+  "noy",
+  "dek",
+] as const
+
+const ruNumberFormatter = new Intl.NumberFormat("ru-RU")
 
 export type PluralForms = readonly [one: string, few: string, many: string]
 
-const pluralRules = new Intl.PluralRules("ru-RU")
+const ruPluralRules = new Intl.PluralRules("ru-RU")
 
 export const COURSE_FORMS: PluralForms = ["курс", "курса", "курсов"]
 export const LESSON_FORMS: PluralForms = ["урок", "урока", "уроков"]
 export const SECTION_FORMS: PluralForms = ["раздел", "раздела", "разделов"]
 export const ATTEMPT_FORMS: PluralForms = ["попытка", "попытки", "попыток"]
 
-export function plural(count: number, forms: PluralForms): string {
-  switch (pluralRules.select(count)) {
+const UZ_FORMS = new Map<PluralForms, string>([
+  [COURSE_FORMS, "kurs"],
+  [LESSON_FORMS, "dars"],
+  [SECTION_FORMS, "bo'lim"],
+  [ATTEMPT_FORMS, "urinish"],
+])
+
+const QQ_FORMS = new Map<PluralForms, string>([
+  [COURSE_FORMS, "kurs"],
+  [LESSON_FORMS, "sabaq"],
+  [SECTION_FORMS, "bólim"],
+  [ATTEMPT_FORMS, "urınıw"],
+])
+
+export function plural(
+  count: number,
+  forms: PluralForms,
+  lang: AppLang = getCurrentLang()
+): string {
+  if (lang === "uz") {
+    return UZ_FORMS.get(forms) ?? forms[0]
+  }
+  if (lang === "qq") {
+    return QQ_FORMS.get(forms) ?? forms[0]
+  }
+  switch (ruPluralRules.select(count)) {
     case "one":
       return forms[0]
     case "few":
@@ -34,34 +89,61 @@ export function plural(count: number, forms: PluralForms): string {
   }
 }
 
-export function pluralize(count: number, forms: PluralForms): string {
-  return `${count} ${plural(count, forms)}`
+export function pluralize(
+  count: number,
+  forms: PluralForms,
+  lang: AppLang = getCurrentLang()
+): string {
+  return `${count} ${plural(count, forms, lang)}`
 }
 
-export function formatDate(iso: string): string {
+export function formatDate(
+  iso: string,
+  lang: AppLang = getCurrentLang()
+): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return iso
-  return dateFormatter.format(date)
+  if (lang === "uz" || lang === "qq") {
+    return uzDateFormatter.format(date)
+  }
+  return ruDateFormatter.format(date)
 }
 
 export function formatShortDate(
-  date: Date | string | number | undefined
+  date: Date | string | number | undefined,
+  lang: AppLang = getCurrentLang()
 ): string {
   if (date === undefined) return ""
   const parsed = date instanceof Date ? date : new Date(date)
   if (Number.isNaN(parsed.getTime())) return ""
-  return shortDateFormatter.format(parsed)
+  if (lang === "qq") {
+    const day = parsed.getDate()
+    const month = QQ_SHORT_MONTHS[parsed.getMonth()] ?? ""
+    const year = parsed.getFullYear()
+    return `${day}-${month}, ${year}`
+  }
+  if (lang === "uz") {
+    return uzShortDateFormatter.format(parsed)
+  }
+  return ruShortDateFormatter.format(parsed)
 }
 
-export function formatFileSize(bytes?: number): string {
+export function formatFileSize(
+  bytes?: number,
+  lang: AppLang = getCurrentLang()
+): string {
   if (bytes === undefined || !Number.isFinite(bytes) || bytes < 0) {
     return "—"
   }
-  if (bytes < 1024) return `${bytes} Б`
+  const units =
+    lang === "ru"
+      ? (["Б", "КБ", "МБ"] as const)
+      : (["B", "KB", "MB"] as const)
+  if (bytes < 1024) return `${bytes} ${units[0]}`
   const kb = bytes / 1024
-  if (kb < 1024) return `${kb.toFixed(1)} КБ`
+  if (kb < 1024) return `${kb.toFixed(1)} ${units[1]}`
   const mb = kb / 1024
-  return `${mb.toFixed(1)} МБ`
+  return `${mb.toFixed(1)} ${units[2]}`
 }
 
 export function formatPhone(phone?: string | null): string {
@@ -71,23 +153,39 @@ export function formatPhone(phone?: string | null): string {
   return `+998 ${match[1]} ${match[2]}-${match[3]}-${match[4]}`
 }
 
+function getCurrencyLabel(lang: AppLang): string {
+  if (lang === "uz") return "so'm"
+  if (lang === "qq") return "som"
+  return "сум"
+}
+
 export function formatPrice(
   value: number | string | null | undefined,
-  currency = "сум"
+  currency?: string,
+  lang: AppLang = getCurrentLang()
 ): string {
   if (value === null || value === undefined || value === "") return "—"
   const numeric = typeof value === "number" ? value : Number(value)
   if (!Number.isFinite(numeric)) return String(value)
-  const displayCurrency = currency === "UZS" ? "сум" : currency
+  const resolvedCurrency = currency ?? getCurrencyLabel(lang)
+  const displayCurrency =
+    resolvedCurrency === "UZS" ? getCurrencyLabel(lang) : resolvedCurrency
   return displayCurrency
-    ? `${numberFormatter.format(numeric)} ${displayCurrency}`
-    : numberFormatter.format(numeric)
+    ? `${ruNumberFormatter.format(numeric)} ${displayCurrency}`
+    : ruNumberFormatter.format(numeric)
 }
 
-export function formatUzs(value: number | null | undefined): string {
+export function formatUzs(
+  value: number | null | undefined,
+  lang: AppLang = getCurrentLang()
+): string {
   if (value === null || value === undefined) return "—"
-  if (value === 0) return "Бесплатно"
-  return `${numberFormatter.format(value)} сум`
+  if (value === 0) {
+    if (lang === "uz") return "Bepul"
+    if (lang === "qq") return "Biypul"
+    return translate("common.free")
+  }
+  return `${ruNumberFormatter.format(value)} ${getCurrencyLabel(lang)}`
 }
 
 export function getPayablePrice(
@@ -181,12 +279,13 @@ export function buildTelegramSupportUrl(
   rawTelegramUrl: string,
   prefillText?: string
 ): string {
-  const base = rawTelegramUrl.trim() || "https://t.me/tindy_support"
+  const base = rawTelegramUrl.trim() || "https://t.me/aybekkun"
   if (!prefillText?.trim()) return base
 
   try {
     const url = new URL(base)
-    const isInvite = url.pathname.startsWith("/+") || url.pathname.startsWith("/joinchat")
+    const isInvite =
+      url.pathname.startsWith("/+") || url.pathname.startsWith("/joinchat")
     if (isInvite) return base
     url.searchParams.set("text", prefillText.trim())
     return url.toString()

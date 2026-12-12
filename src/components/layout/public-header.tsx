@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 
 import { AccessibilityMenu } from "@/components/shared/accessibility-menu"
+import { LanguageSwitcher } from "@/components/shared/language-switcher"
 import { Logo } from "@/components/shared/logo"
 import { UserAccountMenu } from "@/components/shared/user-account-menu"
 import { UserAvatar } from "@/components/shared/user-avatar"
@@ -28,10 +29,12 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import { useLogout } from "@/features/auth/api"
+import { useTranslation } from "@/hooks/use-translation"
 import { useAuthStore } from "@/stores/auth-store"
 import { formatPhone } from "@/utils/format"
 
 export function PublicHeader() {
+  const { t } = useTranslation()
   const user = useAuthStore((state) => state.user)
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const navigate = useNavigate()
@@ -51,9 +54,9 @@ export function PublicHeader() {
   })
 
   const navItems = [
-    { label: "Главная", to: "/" as const },
-    { label: "Курсы", to: "/courses" as const },
-    ...(user ? [{ label: "Кабинет", to: "/account" as const }] : []),
+    { label: t("header.home"), to: "/" as const },
+    { label: t("header.courses"), to: "/courses" as const },
+    ...(user ? [{ label: t("header.account"), to: "/account" as const }] : []),
   ]
 
   const isDark =
@@ -76,11 +79,11 @@ export function PublicHeader() {
               className="flex items-center gap-2.5 rounded-lg font-display text-lg font-semibold tracking-tight"
             >
               <Logo className="h-7 w-auto" />
-              <span>Tindy</span>
+              <span>{t("common.brand")}</span>
             </Link>
 
             <nav
-              aria-label="Основная навигация"
+              aria-label={t("header.navAria")}
               className="hidden items-center gap-1 md:flex"
             >
               {navItems.map((item) => {
@@ -107,12 +110,13 @@ export function PublicHeader() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <LanguageSwitcher />
             <AccessibilityMenu />
             <Button
               variant="ghost"
               size="icon"
               onClick={toggleTheme}
-              aria-label="Переключить тему"
+              aria-label={t("common.toggleTheme")}
               className="text-muted-foreground hover:text-foreground"
             >
               {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
@@ -125,7 +129,7 @@ export function PublicHeader() {
             ) : (
               <div className="hidden items-center gap-2 md:flex">
                 <Button size="sm" asChild>
-                  <Link to="/login">Войти</Link>
+                  <Link to="/login">{t("common.login")}</Link>
                 </Button>
               </div>
             )}
@@ -136,7 +140,7 @@ export function PublicHeader() {
                   variant="ghost"
                   size="icon"
                   className="md:hidden"
-                  aria-label="Открыть меню"
+                  aria-label={t("header.openMenu")}
                 >
                   {user ? (
                     <UserAvatar
@@ -154,10 +158,10 @@ export function PublicHeader() {
                 <SheetHeader className="text-left">
                   <SheetTitle className="flex items-center gap-2 font-display">
                     <Logo className="h-6 w-auto" />
-                    Tindy
+                    {t("common.brand")}
                   </SheetTitle>
                   <SheetDescription className="sr-only">
-                    Навигация по платформе
+                    {t("header.platformNav")}
                   </SheetDescription>
                 </SheetHeader>
 
@@ -171,7 +175,7 @@ export function PublicHeader() {
                     />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">
-                        {user.fullName || "Ученик Tindy"}
+                        {user.fullName || t("common.studentFallback")}
                       </p>
                       <p className="truncate font-mono text-xs text-muted-foreground">
                         {user.phone ? formatPhone(user.phone) : (user.email ?? "—")}
@@ -186,7 +190,7 @@ export function PublicHeader() {
                     onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
                   >
-                    Главная
+                    {t("header.home")}
                   </Link>
                   <Link
                     to="/courses"
@@ -194,7 +198,7 @@ export function PublicHeader() {
                     className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
                   >
                     <BookOpen className="size-4" />
-                    Каталог курсов
+                    {t("header.catalog")}
                   </Link>
                   {user ? (
                     <>
@@ -204,7 +208,7 @@ export function PublicHeader() {
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
                       >
                         <LayoutDashboard className="size-4" />
-                        Моё обучение
+                        {t("header.myLearning")}
                       </Link>
                       <Link
                         to="/account/certificates"
@@ -212,7 +216,7 @@ export function PublicHeader() {
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
                       >
                         <Award className="size-4" />
-                        Сертификаты
+                        {t("header.certificates")}
                       </Link>
                       <Link
                         to="/account/settings"
@@ -220,7 +224,7 @@ export function PublicHeader() {
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
                       >
                         <Settings className="size-4" />
-                        Настройки
+                        {t("header.settings")}
                       </Link>
                       <Button
                         variant="outline"
@@ -231,7 +235,7 @@ export function PublicHeader() {
                         }}
                       >
                         <LogOut className="size-4" />
-                        Выйти
+                        {t("common.logout")}
                       </Button>
                     </>
                   ) : (
@@ -240,7 +244,7 @@ export function PublicHeader() {
                       asChild
                       onClick={() => setMobileOpen(false)}
                     >
-                      <Link to="/login">Войти</Link>
+                      <Link to="/login">{t("common.login")}</Link>
                     </Button>
                   )}
                 </nav>

@@ -3,34 +3,51 @@ import { createFileRoute } from "@tanstack/react-router"
 import { domAnimation, LazyMotion } from "framer-motion"
 
 import { Seo } from "@/components/shared/seo"
-import { Skeleton } from "@/components/ui/skeleton"
 import { resolveSiteUrl } from "@/config/env"
 import { Bento } from "@/features/landing/components/bento"
-import { FeaturedCourse } from "@/features/landing/components/featured-course"
+import {
+  FeaturedCourse,
+  FeaturedCourseSkeleton,
+} from "@/features/landing/components/featured-course"
 import { Hero } from "@/features/landing/components/hero"
-import { PopularCourses } from "@/features/landing/components/popular-courses"
+import {
+  PopularCourses,
+  PopularCoursesSkeleton,
+} from "@/features/landing/components/popular-courses"
 import { TelegramCta } from "@/features/landing/components/telegram-cta"
+import { useTranslation } from "@/hooks/use-translation"
 import { getLandingPageOptions } from "@/lib/api/generated/@tanstack/react-query.gen"
+import { LANG_OPTIONS } from "@/lib/i18n"
+
+const DEFAULT_SECTION_ORDER = [
+  "featured_course",
+  "hero",
+  "popular_courses",
+  "bento",
+  "telegram_cta",
+] as const
 
 export const Route = createFileRoute("/_public/")({
-  loader: ({ context }) =>
-    context.queryClient
-      .ensureQueryData(getLandingPageOptions())
-      .catch(() => undefined),
+  loader: ({ context }) => {
+    void context.queryClient.prefetchQuery(getLandingPageOptions())
+  },
   component: HomePage,
 })
 
 function HomePage() {
+  const { t, currentLang } = useTranslation()
   const landingQuery = useQuery(getLandingPageOptions())
   const landing = landingQuery.data?.data
-  const brandName = landing?.settings.brandName ?? "Tindy"
+  const brandName = landing?.settings.brandName ?? t("common.brand")
   const siteUrl = resolveSiteUrl("/")
+  const htmlLang =
+    LANG_OPTIONS.find((item) => item.code === currentLang)?.htmlLang ?? "ru"
 
   const seoNode = (
     <Seo
-      title="Tindy — Видеокурсы, тесты и именные QR-сертификаты"
+      title={t("landing.seo.title")}
       rawTitle
-      description="Удобное обучение в своём ритме: видеоуроки, материалы для скачивания, интерактивные тесты и именной сертификат с QR-кодом после 100% прохождения."
+      description={t("landing.seo.description")}
       keywords={[
         "онлайн курсы",
         "видеокурсы",
@@ -46,8 +63,7 @@ function HomePage() {
           name: brandName,
           url: siteUrl,
           logo: resolveSiteUrl("/favicon.svg"),
-          description:
-            "Образовательная платформа видеокурсов с практическими тестами и верифицируемыми QR-сертификатами.",
+          description: t("landing.seo.orgDescription"),
           ...(landing?.settings
             ? {
                 sameAs: landing.settings.supportTelegram
@@ -58,7 +74,7 @@ function HomePage() {
                   telephone: landing.settings.supportPhone,
                   email: landing.settings.supportEmail,
                   contactType: "customer support",
-                  availableLanguage: ["Russian", "Uzbek"],
+                  availableLanguage: ["Russian", "Uzbek", "Karakalpak"],
                 },
               }
             : {}),
@@ -68,41 +84,18 @@ function HomePage() {
           "@type": "WebSite",
           name: brandName,
           url: siteUrl,
-          inLanguage: "ru",
+          inLanguage: htmlLang,
         },
       ]}
     />
   )
 
-  if (landingQuery.isPending) {
-    return (
-      <div className="frame-container space-y-6 pt-4 pb-16">
-        {seoNode}
-        <Skeleton className="h-80 w-full rounded-[1.75rem]" />
-        <Skeleton className="h-[460px] w-full rounded-[1.75rem]" />
-      </div>
-    )
-  }
-
-  if (!landing) {
-    return (
-      <LazyMotion features={domAnimation} strict>
-        {seoNode}
-        <Hero />
-      </LazyMotion>
-    )
-  }
-
   const orderedKeys =
-    landing.sections.length > 0
+    landing && landing.sections.length > 0
       ? landing.sections.map((s) => s.key)
-      : [
-          "featured_course",
-          "hero",
-          "popular_courses",
-          "bento",
-          "telegram_cta",
-        ]
+      : [...DEFAULT_SECTION_ORDER]
+
+  const isLoadingCourses = landingQuery.isPending
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -111,19 +104,31 @@ function HomePage() {
         {orderedKeys.map((key) => {
           switch (key) {
             case "featured_course":
-              return landing.featuredCourse ? (
+              if (isLoadingCourses) {
+                return <FeaturedCourseSkeleton key={key} />
+              }
+              return landing?.featuredCourse ? (
                 <FeaturedCourse key={key} course={landing.featuredCourse} />
               ) : null
             case "hero":
               return <Hero key={key} />
             case "popular_courses":
-              return (
+              if (isLoadingCourses) {
+                return <PopularCoursesSkeleton key={key} />
+              }
+              return landing && landing.popularCourses.length > 0 ? (
                 <PopularCourses key={key} courses={landing.popularCourses} />
-              )
+              ) : null
             case "bento":
-              return <Bento key={key} courses={landing.popularCourses} />
+              return (
+                <Bento
+                  key={key}
+                  courses={landing?.popularCourses ?? []}
+                  isLoading={isLoadingCourses}
+                />
+              )
             case "telegram_cta":
-              return <TelegramCta key={key} settings={landing.settings} />
+              return <TelegramCta key={key} settings={landing?.settings} />
             default:
               return null
           }

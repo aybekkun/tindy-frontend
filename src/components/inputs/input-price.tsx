@@ -6,6 +6,7 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/components/ui/input-group"
+import { useTranslation } from "@/hooks/use-translation"
 
 export type InputPriceProps = Omit<
   React.ComponentProps<typeof InputGroupInput>,
@@ -43,12 +44,16 @@ function formatGroupedNumber(raw: string, allowDecimal: boolean): string {
 export function InputPrice({
   value,
   onChange,
-  currency = "сум",
+  currency,
   allowDecimal = false,
   placeholder = "0",
   className,
   ...props
 }: InputPriceProps) {
+  const { currentLang } = useTranslation()
+  const resolvedCurrency =
+    currency ??
+    (currentLang === "uz" ? "so'm" : currentLang === "qq" ? "som" : "сум")
   const stringValue =
     value === null || value === undefined || value === ""
       ? ""
@@ -79,9 +84,9 @@ export function InputPrice({
         onChange={handleChange}
         {...props}
       />
-      {currency ? (
+      {resolvedCurrency ? (
         <InputGroupAddon align="inline-end">
-          <InputGroupText>{currency}</InputGroupText>
+          <InputGroupText>{resolvedCurrency}</InputGroupText>
         </InputGroupAddon>
       ) : null}
     </InputGroup>

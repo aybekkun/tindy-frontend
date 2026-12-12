@@ -19,6 +19,7 @@ import {
   useLogin,
   type LoginInput,
 } from "@/features/auth/api"
+import { useTranslation } from "@/hooks/use-translation"
 
 type LoginFormProps = {
   onSuccess: () => void
@@ -26,6 +27,7 @@ type LoginFormProps = {
 }
 
 export function LoginForm({ onSuccess, redirect }: LoginFormProps) {
+  const { t } = useTranslation()
   const login = useLogin({ onSuccess })
 
   const form = useForm<LoginInput>({
@@ -43,10 +45,8 @@ export function LoginForm({ onSuccess, redirect }: LoginFormProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Вход в систему</CardTitle>
-        <CardDescription>
-          Введите номер телефона и пароль для доступа к задачам
-        </CardDescription>
+        <CardTitle>{t("auth.cardTitle")}</CardTitle>
+        <CardDescription>{t("auth.cardDescription")}</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -60,14 +60,14 @@ export function LoginForm({ onSuccess, redirect }: LoginFormProps) {
             <FormPhoneField
               control={form.control}
               name="phone"
-              label="Номер телефона"
+              label={t("auth.phoneLabel")}
               disabled={login.isPending}
             />
 
             <FormInput
               control={form.control}
               name="password"
-              label="Пароль"
+              label={t("auth.passwordLabel")}
               type="password"
               autoComplete="current-password"
               placeholder="••••••••"
@@ -88,10 +88,10 @@ export function LoginForm({ onSuccess, redirect }: LoginFormProps) {
             {login.isPending ? (
               <>
                 <Loader2Icon className="animate-spin" />
-                Выполняется вход…
+                {t("auth.loggingIn")}
               </>
             ) : (
-              "Войти"
+              t("common.login")
             )}
           </Button>
         </form>
@@ -99,13 +99,13 @@ export function LoginForm({ onSuccess, redirect }: LoginFormProps) {
 
       <CardFooter className="justify-center text-sm text-muted-foreground">
         <span>
-          Нет аккаунта?{" "}
+          {t("auth.noAccount")}{" "}
           <Link
             to="/register"
             search={redirect ? { redirect } : undefined}
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            Зарегистрироваться
+            {t("auth.register")}
           </Link>
         </span>
       </CardFooter>

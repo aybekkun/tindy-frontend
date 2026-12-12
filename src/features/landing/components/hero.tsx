@@ -7,11 +7,13 @@ import { DotPattern } from "@/components/magicui/dot-pattern"
 import { Aurora } from "@/components/reactbits/aurora"
 import { Button } from "@/components/ui/button"
 import { useReducedMotion } from "@/hooks/use-reduced-motion"
+import { useTranslation } from "@/hooks/use-translation"
 import { useAuthStore } from "@/stores/auth-store"
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
 export function Hero() {
+  const { t } = useTranslation()
   const user = useAuthStore((s) => s.user)
   const reduceMotion = useReducedMotion()
 
@@ -41,7 +43,7 @@ export function Hero() {
             >
               <Sparkles className="size-3.5 text-highlight" />
               <AnimatedShinyText className="text-xs font-medium text-highlight sm:text-sm">
-                Практические IT-курсы нового поколения
+                {t("landing.hero.badge")}
               </AnimatedShinyText>
             </m.div>
 
@@ -49,17 +51,16 @@ export function Hero() {
               {...fadeUp(0.06)}
               className="mt-5 max-w-2xl font-display text-[1.875rem] leading-[1.08] font-semibold tracking-tight break-words text-inverse-foreground sm:mt-6 sm:text-display-2xl"
             >
-              Осваивай современный IT-стек
+              {t("landing.hero.titleLine1")}
               <br />
-              на реальных задачах.
+              {t("landing.hero.titleLine2")}
             </m.h1>
 
             <m.p
               {...fadeUp(0.12)}
               className="mt-4 max-w-xl text-sm leading-relaxed text-inverse-foreground/80 sm:mt-5 sm:text-lg"
             >
-              Интенсивные курсы по backend, frontend и архитектуре без воды.
-              Пиши чистый продакшен-код и собирай сильное портфолио.
+              {t("landing.hero.subtitle")}
             </m.p>
 
             <m.div
@@ -73,7 +74,7 @@ export function Hero() {
                 asChild
               >
                 <Link to="/courses">
-                  Начать обучение
+                  {t("landing.hero.startCta")}
                   <ArrowRight />
                 </Link>
               </Button>
@@ -84,7 +85,9 @@ export function Hero() {
                 asChild
               >
                 <Link to={user ? "/account" : "/login"}>
-                  {user ? "Личный кабинет" : "Войти по Telegram"}
+                  {user
+                    ? t("landing.hero.accountCta")
+                    : t("landing.hero.telegramLoginCta")}
                 </Link>
               </Button>
             </m.div>
@@ -100,11 +103,10 @@ export function Hero() {
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-medium text-inverse-foreground">
-                  Актуальный стек технологий
+                  {t("landing.hero.point1Title")}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-inverse-foreground/70">
-                  TypeScript, React 19, Node.js, PostgreSQL и инструменты уровня
-                  продакшен
+                  {t("landing.hero.point1Desc")}
                 </p>
               </div>
             </div>
@@ -114,10 +116,10 @@ export function Hero() {
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-medium text-inverse-foreground">
-                  Архитектура и разбор кода
+                  {t("landing.hero.point2Title")}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-inverse-foreground/70">
-                  Проектирование реальных сервисов вместо скучных слайдов
+                  {t("landing.hero.point2Desc")}
                 </p>
               </div>
             </div>
@@ -127,10 +129,10 @@ export function Hero() {
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-medium text-inverse-foreground">
-                  Проекты для собеседований
+                  {t("landing.hero.point3Title")}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-inverse-foreground/70">
-                  Уверенный опыт и готовые кейсы, которые ценят техлиды
+                  {t("landing.hero.point3Desc")}
                 </p>
               </div>
             </div>

@@ -18,6 +18,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { useTranslation } from "@/hooks/use-translation"
 
 import {
   type BaseFormDialogProps,
@@ -53,12 +54,15 @@ export function FormDrawer<TFieldValues extends FieldValues = FieldValues>({
   confirmLoading,
   title,
   description,
-  okText = "Сохранить",
-  cancelText = "Отмена",
+  okText,
+  cancelText,
   side = "right",
   size = "lg",
   children,
 }: FormDrawerProps<TFieldValues>) {
+  const { t } = useTranslation()
+  const resolvedOkText = okText ?? t("common.save")
+  const resolvedCancelText = cancelText ?? t("common.cancel")
   const {
     open,
     setOpen,
@@ -99,8 +103,8 @@ export function FormDrawer<TFieldValues extends FieldValues = FieldValues>({
               key={contentKey}
               title={title}
               description={description}
-              okText={okText}
-              cancelText={cancelText}
+              okText={resolvedOkText}
+              cancelText={resolvedCancelText}
               loading={loading}
               schema={schema}
               defaultValues={mergedInitialValues}

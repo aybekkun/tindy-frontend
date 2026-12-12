@@ -13,6 +13,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Segmented } from "@/components/ui/segmented"
+import { useTranslation } from "@/hooks/use-translation"
 
 const SCALE_OPTIONS: Array<{
   label: string
@@ -23,18 +24,19 @@ const SCALE_OPTIONS: Array<{
   { label: "130%", value: "130" },
 ]
 
-const CONTRAST_OPTIONS: Array<{
-  label: string
-  value: AccessibilityContrast
-}> = [
-  { label: "Обычный", value: "normal" },
-  { label: "Высокий", value: "high" },
-  { label: "Ч/Б", value: "mono" },
-]
-
 export function AccessibilityMenu({ className }: { className?: string }) {
+  const { t } = useTranslation()
   const { settings, updateSettings, resetSettings, hasCustomSettings } =
     useAccessibility()
+
+  const contrastOptions: Array<{
+    label: string
+    value: AccessibilityContrast
+  }> = [
+    { label: t("a11y.contrastNormal"), value: "normal" },
+    { label: t("a11y.contrastHigh"), value: "high" },
+    { label: t("a11y.contrastMono"), value: "mono" },
+  ]
 
   return (
     <Popover>
@@ -43,8 +45,8 @@ export function AccessibilityMenu({ className }: { className?: string }) {
           type="button"
           variant="ghost"
           size="icon"
-          aria-label="Специальные возможности"
-          title="Специальные возможности"
+          aria-label={t("a11y.title")}
+          title={t("a11y.title")}
           className={cn(
             "relative text-muted-foreground hover:text-foreground",
             hasCustomSettings && "text-brand",
@@ -65,10 +67,10 @@ export function AccessibilityMenu({ className }: { className?: string }) {
         <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
           <div>
             <p className="font-display text-sm font-semibold">
-              Специальные возможности
+              {t("a11y.title")}
             </p>
             <p className="text-xs text-muted-foreground">
-              Настройки сохраняются на этом устройстве
+              {t("a11y.subtitle")}
             </p>
           </div>
           {hasCustomSettings && (
@@ -79,7 +81,7 @@ export function AccessibilityMenu({ className }: { className?: string }) {
               onClick={resetSettings}
             >
               <RotateCcw className="size-3.5" />
-              Сбросить
+              {t("common.reset")}
             </Button>
           )}
         </div>
@@ -87,7 +89,7 @@ export function AccessibilityMenu({ className }: { className?: string }) {
         <div className="space-y-3.5">
           <div className="space-y-1.5">
             <span className="text-xs font-medium text-muted-foreground">
-              Размер текста
+              {t("a11y.fontSize")}
             </span>
             <Segmented
               options={SCALE_OPTIONS}
@@ -99,10 +101,10 @@ export function AccessibilityMenu({ className }: { className?: string }) {
 
           <div className="space-y-1.5">
             <span className="text-xs font-medium text-muted-foreground">
-              Контрастность
+              {t("a11y.contrast")}
             </span>
             <Segmented
-              options={CONTRAST_OPTIONS}
+              options={contrastOptions}
               value={settings.contrast}
               onChange={(contrast) => updateSettings({ contrast })}
               className="w-full justify-between [&>button]:flex-1"
@@ -111,21 +113,21 @@ export function AccessibilityMenu({ className }: { className?: string }) {
 
           <div className="space-y-2 border-t border-border pt-3">
             <A11ySwitchRow
-              label="Удобный шрифт и интервалы"
+              label={t("a11y.readableFont")}
               checked={settings.readableFont}
               onToggle={() =>
                 updateSettings({ readableFont: !settings.readableFont })
               }
             />
             <A11ySwitchRow
-              label="Без анимаций и мерцания"
+              label={t("a11y.reduceMotion")}
               checked={settings.reduceMotion}
               onToggle={() =>
                 updateSettings({ reduceMotion: !settings.reduceMotion })
               }
             />
             <A11ySwitchRow
-              label="Подчёркивать ссылки и фокус"
+              label={t("a11y.underlineLinks")}
               checked={settings.underlineLinks}
               onToggle={() =>
                 updateSettings({ underlineLinks: !settings.underlineLinks })

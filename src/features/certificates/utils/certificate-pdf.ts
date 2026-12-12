@@ -4,6 +4,7 @@ import {
   drawSecurityOverlayOnCanvas,
   renderBlueStippleWaveCanvas,
 } from "@/features/certificates/utils/certificate-security-art"
+import { translate } from "@/lib/i18n"
 import type { CertificateDto, CertificateVerifyDto } from "@/types/api"
 import { formatShortDate } from "@/utils/format"
 
@@ -72,7 +73,7 @@ export function downloadCertificatePdf(
 
   // 4. Top header: Brand + serial pill
   ctx.fillStyle = "#60a5fa"
-  ctx.font = "700 36px Onest, Geist, Arial, sans-serif"
+  ctx.font = "700 36px Geist, Arial, sans-serif"
   ctx.fillText("TINDY", 136, 170)
 
   const badgeText = `№ ${certificate.code}`
@@ -93,16 +94,16 @@ export function downloadCertificatePdf(
 
   // 5. Main Certificate Title
   ctx.fillStyle = "#ffffff"
-  ctx.font = "700 88px Onest, Geist, Arial, sans-serif"
-  ctx.fillText("СЕРТИФИКАТ", 136, 368)
+  ctx.font = "700 88px Geist, Arial, sans-serif"
+  ctx.fillText(translate("cert.pdf.title"), 136, 368)
 
   ctx.fillStyle = "rgba(186, 230, 253, 0.85)"
   ctx.font = "400 30px Geist, Arial, sans-serif"
-  ctx.fillText("Настоящий документ подтверждает, что", 136, 434)
+  ctx.fillText(translate("cert.pdf.confirms"), 136, 434)
 
   // 6. Student Full Name
   ctx.fillStyle = "#93c5fd"
-  ctx.font = "700 68px Onest, Geist, Arial, sans-serif"
+  ctx.font = "700 68px Geist, Arial, sans-serif"
   ctx.fillText(certificate.studentFullName, 136, 532)
 
   // Luminous blue rule under student name
@@ -118,15 +119,11 @@ export function downloadCertificatePdf(
 
   ctx.fillStyle = "rgba(224, 242, 254, 0.82)"
   ctx.font = "400 30px Geist, Arial, sans-serif"
-  ctx.fillText(
-    "успешно прошёл(а) 100% программы образовательного курса",
-    136,
-    638
-  )
+  ctx.fillText(translate("cert.pdf.completedCourse"), 136, 638)
 
   // 7. Course Title (wrapped)
   ctx.fillStyle = "#ffffff"
-  ctx.font = "600 46px Onest, Geist, Arial, sans-serif"
+  ctx.font = "600 46px Geist, Arial, sans-serif"
   const titleLines = wrapText(ctx, `«${certificate.courseTitle}»`, 1040)
   let y = 716
   for (const line of titleLines.slice(0, 3)) {
@@ -145,8 +142,8 @@ export function downloadCertificatePdf(
 
   ctx.fillStyle = "rgba(147, 197, 253, 0.68)"
   ctx.font = "600 18px monospace"
-  ctx.fillText("ПРЕПОДАВАТЕЛЬ", 136, footerY)
-  ctx.fillText("ДАТА ВЫДАЧИ", 620, footerY)
+  ctx.fillText(translate("cert.pdf.teacher"), 136, footerY)
+  ctx.fillText(translate("cert.pdf.issuedDate"), 620, footerY)
 
   ctx.fillStyle = "#ffffff"
   ctx.font = "600 28px Geist, Arial, sans-serif"

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useLogoutAll } from "@/features/auth/api"
+import { useTranslation } from "@/hooks/use-translation"
 import { authClient, translateBetterAuthError, useSession } from "@/lib/auth-client"
 import { formatDate } from "@/utils/format"
 
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/account/sessions")({
 const BETTER_AUTH_SESSIONS_QUERY_KEY = ["better-auth", "sessions"] as const
 
 function AccountSessionsPage() {
+  const { t, currentLang } = useTranslation()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const currentSessionQuery = useSession()
@@ -42,7 +44,7 @@ function AccountSessionsPage() {
       }
     },
     onSuccess: (_data, revokedToken) => {
-      toast.success("Сессия завершена")
+      toast.success(t("account.sessions.terminatedToast"))
       if (currentToken && revokedToken === currentToken) {
         void authClient.signOut().finally(() => {
           queryClient.clear()
@@ -56,7 +58,9 @@ function AccountSessionsPage() {
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : "Не удалось завершить сессию"
+        err instanceof Error
+          ? err.message
+          : t("account.sessions.terminateError")
       )
     },
   })
@@ -70,14 +74,14 @@ function AccountSessionsPage() {
 
   return (
     <div className="space-y-8">
-      <Seo title="Активные сессии" noIndex />
+      <Seo title={t("account.sessions.title")} noIndex />
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-display-lg font-medium">
-            Активные сессии
+            {t("account.sessions.title")}
           </h1>
           <p className="mt-2 max-w-xl text-muted-foreground">
-            Устройства и браузеры, с которых выполнен вход в твой аккаунт.
+            {t("account.sessions.subtitle")}
           </p>
         </div>
 
@@ -89,7 +93,7 @@ function AccountSessionsPage() {
             isLoading={logoutAll.isPending}
           >
             <ShieldAlert />
-            Завершить все
+            {t("account.sessions.terminateAll")}
           </Button>
         )}
       </header>
@@ -102,7 +106,7 @@ function AccountSessionsPage() {
           </div>
         ) : sessions.length === 0 ? (
           <div className="p-8 text-center text-sm text-muted-foreground">
-            Нет активных сессий
+            {t("account.sessions.empty")}
           </div>
         ) : (
           sessions.map((session) => {
@@ -122,10 +126,14 @@ function AccountSessionsPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-medium">
-                        Сессия {session.id.slice(0, 8)}
+                        {t("account.sessions.sessionPrefix", {
+                          id: session.id.slice(0, 8),
+                        })}
                       </p>
                       {isCurrent && (
-                        <Badge variant="secondary">Текущая сессия</Badge>
+                        <Badge variant="secondary">
+                          {t("account.sessions.currentBadge")}
+                        </Badge>
                       )}
                     </div>
                     {session.userAgent && (
@@ -135,8 +143,22 @@ function AccountSessionsPage() {
                     )}
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
                       {session.ipAddress && <span>IP: {session.ipAddress}</span>}
-                      <span>Создана: {formatDate(String(session.createdAt))}</span>
-                      <span>Истекает: {formatDate(String(session.expiresAt))}</span>
+                      <span>
+                        {t("account.sessions.createdAt", {
+                          date: formatDate(
+                            String(session.createdAt),
+                            currentLang
+                          ),
+                        })}
+                      </span>
+                      <span>
+                        {t("account.sessions.expiresAt", {
+                          date: formatDate(
+                            String(session.expiresAt),
+                            currentLang
+                          ),
+                        })}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -152,7 +174,7 @@ function AccountSessionsPage() {
                   onClick={() => revokeMutation.mutate(session.token)}
                 >
                   <Trash2 />
-                  Завершить
+                  {t("account.sessions.terminate")}
                 </Button>
               </div>
             )

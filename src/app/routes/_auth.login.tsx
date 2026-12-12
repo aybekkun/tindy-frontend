@@ -4,7 +4,9 @@ import { z } from "zod"
 
 import { Seo } from "@/components/shared/seo"
 import { AuthWrapper, TelegramOtpLogin } from "@/features/auth/components"
+import { useTranslation } from "@/hooks/use-translation"
 import { getSafeRedirectPath } from "@/lib/auth-bootstrap"
+import type { TranslationKey } from "@/lib/i18n"
 
 const authSearchSchema = z.object({
   redirect: z.string().optional().catch(undefined),
@@ -12,23 +14,20 @@ const authSearchSchema = z.object({
   error: z.string().optional().catch(undefined),
 })
 
-const OAUTH_ERROR_MESSAGES: Record<string, string> = {
-  google_cancelled: "Вход через Google был отменён.",
-  google_not_configured: "Вход через Google временно недоступен.",
-  invalid_state: "Сессия авторизации устарела. Попробуйте войти снова.",
-  state_mismatch: "Сессия авторизации устарела. Попробуйте войти снова.",
-  google_auth_failed:
-    "Не удалось завершить авторизацию через Google. Попробуйте ещё раз.",
-  access_denied: "Авторизация была отменена.",
-  email_not_verified: "Ваш email в провайдере не подтверждён.",
-  account_not_linked: "Не удалось привязать аккаунт. Обратитесь в поддержку.",
-  unable_to_create_user:
-    "Не удалось завершить регистрацию. Попробуйте другой способ входа.",
-  signup_disabled: "Вход с этой ролью через внешний провайдер недоступен.",
-  account_blocked: "Ваш аккаунт заблокирован. Обратитесь в поддержку.",
-  banned: "Ваш аккаунт заблокирован. Обратитесь в поддержку.",
-  role_not_allowed:
-    "Вход через внешний сервис доступен только для учеников.",
+const OAUTH_ERROR_KEY_MAP: Record<string, TranslationKey> = {
+  google_cancelled: "oauth.google_cancelled",
+  google_not_configured: "oauth.google_not_configured",
+  invalid_state: "oauth.invalid_state",
+  state_mismatch: "oauth.invalid_state",
+  google_auth_failed: "oauth.generic",
+  access_denied: "oauth.access_denied",
+  email_not_verified: "oauth.email_not_verified",
+  account_not_linked: "oauth.account_not_linked",
+  unable_to_create_user: "oauth.unable_to_create_user",
+  signup_disabled: "oauth.signup_disabled",
+  account_blocked: "oauth.account_blocked",
+  banned: "oauth.account_blocked",
+  role_not_allowed: "oauth.role_not_allowed",
 }
 
 export const Route = createFileRoute("/_auth/login")({
@@ -37,30 +36,33 @@ export const Route = createFileRoute("/_auth/login")({
 })
 
 function LoginPage() {
+  const { t } = useTranslation()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const safeRedirect = search.redirect
     ? getSafeRedirectPath(search.redirect)
     : "/account"
   const rawError = search.oauthError ?? search.error
+  const oauthErrorKey = rawError ? OAUTH_ERROR_KEY_MAP[rawError] : undefined
   const oauthErrorMessage = rawError
-    ? (OAUTH_ERROR_MESSAGES[rawError] ??
-      (rawError.toLowerCase().includes("ban") ||
-      rawError.toLowerCase().includes("block")
-        ? "Ваш аккаунт заблокирован. Обратитесь в поддержку."
-        : "Ошибка авторизации. Попробуйте ещё раз."))
+    ? oauthErrorKey
+      ? t(oauthErrorKey)
+      : rawError.toLowerCase().includes("ban") ||
+          rawError.toLowerCase().includes("block")
+        ? t("oauth.account_blocked")
+        : t("oauth.generic")
     : null
 
   return (
     <>
       <Seo
-        title="Вход в аккаунт"
-        description="Авторизация в Tindy через Google, GitHub, Telegram-код или по паролю."
+        title={t("auth.seoTitle")}
+        description={t("auth.seoDescription")}
         noIndex
       />
       <AuthWrapper
-        heading="Вход в Tindy"
-        description="Войди через Google, GitHub, одноразовый код в Telegram или по паролю."
+        heading={t("auth.heading")}
+        description={t("auth.description")}
       >
         {oauthErrorMessage && (
           <div

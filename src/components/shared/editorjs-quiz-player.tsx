@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useTranslation } from "@/hooks/use-translation"
 import {
   getCourseBySlugQueryKey,
   getMyLearningOverviewQueryKey,
@@ -131,6 +132,7 @@ export function EditorJsQuizPlayer({
   quiz,
   onAttemptActiveChange,
 }: EditorJsQuizPlayerProps) {
+  const { t, currentLang } = useTranslation()
   const queryClient = useQueryClient()
   const initialDraft = useMemo(() => readQuizDraft(lessonId), [lessonId])
   const hasTimeLimit =
@@ -245,10 +247,13 @@ export function EditorJsQuizPlayer({
       clearQuizDraft(lessonId)
 
       if (attempt.passed) {
-        toast.success(`Тест сдан! Результат: ${attempt.scorePercent}%`)
+        toast.success(t("quiz.toastPassed", { score: attempt.scorePercent }))
       } else {
         toast.error(
-          `Набрано ${attempt.scorePercent}% (нужно ${quiz.passingScore}%)`
+          t("quiz.toastFailed", {
+            score: attempt.scorePercent,
+            passing: quiz.passingScore,
+          })
         )
       }
 
@@ -291,7 +296,7 @@ export function EditorJsQuizPlayer({
 
         if (missingIds.length > 0) {
           setUnansweredIds(missingIds)
-          toast.error("Ответь на все вопросы перед отправкой")
+          toast.error(t("quiz.toastAnswerAll"))
           const firstMissingEl = questionRefs.current.get(missingIds[0])
           firstMissingEl?.scrollIntoView({ behavior: "smooth", block: "center" })
           return
@@ -304,7 +309,7 @@ export function EditorJsQuizPlayer({
         body: { answers: currentAnswers },
       })
     },
-    [lessonId, questionEntries, submitMutation]
+    [lessonId, questionEntries, submitMutation, t]
   )
 
   useEffect(() => {
@@ -321,12 +326,12 @@ export function EditorJsQuizPlayer({
 
       if (leftSec > 0 && leftSec <= 60 && !warnedOneMinuteRef.current) {
         warnedOneMinuteRef.current = true
-        toast.warning("Осталась 1 минута — проверь свои ответы!")
+        toast.warning(t("quiz.toastOneMinLeft"))
       }
 
       if (leftSec === 0 && !autoSubmittedRef.current) {
         autoSubmittedRef.current = true
-        toast.info("Время вышло — отправляю ответы")
+        toast.info(t("quiz.toastTimeUp"))
         submitCurrentAnswers(true)
       }
     }
@@ -343,6 +348,7 @@ export function EditorJsQuizPlayer({
     startedAt,
     quiz.timeLimitMinutes,
     submitCurrentAnswers,
+    t,
   ])
 
   const displayRemainingSeconds =
@@ -400,23 +406,28 @@ export function EditorJsQuizPlayer({
           </span>
           <div>
             <h2 className="font-display text-xl font-medium">
-              {quiz.title || "Тест по уроку"}
+              {quiz.title || t("quiz.defaultTitle")}
             </h2>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-              <span>Проходной балл: {quiz.passingScore}%</span>
+              <span>
+                {t("quiz.passingScore", { score: quiz.passingScore })}
+              </span>
               <span>·</span>
               <span>
-                Попытки:{" "}
+                {t("quiz.attemptsLabel")}{" "}
                 {remainingAttempts === null
-                  ? "без ограничений"
-                  : `осталось ${remainingAttempts} из ${attemptsUsed + remainingAttempts}`}
+                  ? t("quiz.unlimited")
+                  : t("quiz.attemptsRemaining", {
+                      remaining: remainingAttempts,
+                      total: attemptsUsed + remainingAttempts,
+                    })}
               </span>
               {hasTimeLimit && (
                 <>
                   <span>·</span>
                   <span className="inline-flex items-center gap-1">
                     <Clock className="size-3.5" />
-                    {quiz.timeLimitMinutes} мин
+                    {t("quiz.minutes", { count: quiz.timeLimitMinutes ?? 0 })}
                   </span>
                 </>
               )}
@@ -425,7 +436,7 @@ export function EditorJsQuizPlayer({
                   <span>·</span>
                   <span className="inline-flex items-center gap-1 font-medium text-foreground">
                     <Trophy className="size-3.5 text-brand" />
-                    Лучший: {bestScore}%
+                    {t("quiz.bestScore", { score: bestScore })}
                   </span>
                 </>
               )}
@@ -451,7 +462,7 @@ export function EditorJsQuizPlayer({
           {isPassed && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-xs font-medium text-success">
               <CheckCircle2 className="size-3.5" />
-              Зачтено
+              {t("quiz.passedBadge")}
             </span>
           )}
           {attemptsUsed > 0 && (
@@ -462,7 +473,7 @@ export function EditorJsQuizPlayer({
               onClick={() => setShowHistory((v) => !v)}
             >
               <History />
-              История ({attemptsUsed})
+              {t("quiz.history", { count: attemptsUsed })}
             </Button>
           )}
         </div>
@@ -471,7 +482,7 @@ export function EditorJsQuizPlayer({
       {showHistory && (
         <div className="mt-5 rounded-lg border border-border bg-background p-4">
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Все попытки
+            {t("quiz.allAttempts")}
           </p>
           {attemptsQuery.isPending ? (
             <div className="mt-3 space-y-2">
@@ -486,9 +497,9 @@ export function EditorJsQuizPlayer({
                   className="flex flex-wrap items-center justify-between gap-2 py-2.5"
                 >
                   <span>
-                    Попытка #{item.attemptNumber} ·{" "}
+                    {t("quiz.attemptNumber", { num: item.attemptNumber })} ·{" "}
                     <span className="text-muted-foreground">
-                      {formatDate(item.submittedAt)}
+                      {formatDate(item.submittedAt, currentLang)}
                     </span>
                   </span>
                   <span
@@ -525,13 +536,16 @@ export function EditorJsQuizPlayer({
               <div>
                 <p className="font-display text-lg font-medium">
                   {activeResult.passed
-                    ? "Отлично! Тест сдан"
-                    : "Пока не хватило до проходного"}
+                    ? t("quiz.resultPassed")
+                    : t("quiz.resultFailed")}
                 </p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
-                  Твой результат: {activeResult.scorePercent}% (
-                  {activeResult.earnedPoints} из {activeResult.totalPoints}{" "}
-                  баллов) · Попытка #{activeResult.attemptNumber}
+                  {t("quiz.resultSummary", {
+                    percent: activeResult.scorePercent,
+                    earned: activeResult.earnedPoints,
+                    total: activeResult.totalPoints,
+                    num: activeResult.attemptNumber,
+                  })}
                 </p>
               </div>
             </div>
@@ -539,7 +553,7 @@ export function EditorJsQuizPlayer({
             {canRetake && (
               <Button onClick={handleStartRetake} variant="outline">
                 <RotateCcw />
-                Пересдать тест
+                {t("quiz.retake")}
               </Button>
             )}
           </div>
@@ -571,24 +585,26 @@ export function EditorJsQuizPlayer({
                           : "bg-destructive-soft text-destructive"
                       )}
                     >
-                      {item.isCorrect ? "Верно" : "Ошибка"} ({item.earnedPoints}
-                      /{item.totalPoints})
+                      {item.isCorrect ? t("quiz.correct") : t("quiz.incorrect")}{" "}
+                      ({item.earnedPoints}/{item.totalPoints})
                     </span>
                   </div>
 
                   <div className="mt-3 space-y-1.5 text-sm">
                     <p className="text-muted-foreground">
                       <span className="font-medium text-foreground">
-                        Твой ответ:{" "}
+                        {t("quiz.yourAnswer")}{" "}
                       </span>
                       {selectedLabels.length > 0
                         ? selectedLabels.join(", ")
-                        : "ответ не выбран"}
+                        : t("quiz.noAnswer")}
                     </p>
 
                     {correctLabels.length > 0 && !item.isCorrect && (
                       <p className="text-success">
-                        <span className="font-medium">Правильный ответ: </span>
+                        <span className="font-medium">
+                          {t("quiz.correctAnswer")}{" "}
+                        </span>
                         {correctLabels.join(", ")}
                       </p>
                     )}
@@ -606,9 +622,9 @@ export function EditorJsQuizPlayer({
 
           {!canRetake && !activeResult.passed && (
             <p className="text-sm text-muted-foreground">
-              Все {pluralize(attemptsUsed, ATTEMPT_FORMS)} использованы. Напиши
-              преподавателю или администратору, чтобы открыть дополнительную
-              попытку.
+              {t("quiz.noAttemptsLeft", {
+                count: pluralize(attemptsUsed, ATTEMPT_FORMS, currentLang),
+              })}
             </p>
           )}
         </div>
@@ -618,12 +634,13 @@ export function EditorJsQuizPlayer({
             <Timer className="size-5" />
           </span>
           <h3 className="mt-3 font-display text-lg font-medium">
-            Тест с ограничением по времени
+            {t("quiz.timedTitle")}
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-muted-foreground">
-            В тесте {questionEntries.length} вопросов, на прохождение даётся{" "}
-            {quiz.timeLimitMinutes} мин. Таймер запустится только когда ты
-            нажмёшь кнопку ниже.
+            {t("quiz.timedDesc", {
+              questions: questionEntries.length,
+              minutes: quiz.timeLimitMinutes ?? 0,
+            })}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             {activeResult && (
@@ -632,12 +649,12 @@ export function EditorJsQuizPlayer({
                 variant="ghost"
                 onClick={() => setShowAttemptForm(false)}
               >
-                Назад к результату
+                {t("quiz.backToResult")}
               </Button>
             )}
             <Button type="button" size="lg" onClick={handleStartTimedQuiz}>
               <Play />
-              Начать тест
+              {t("quiz.startTest")}
             </Button>
           </div>
         </div>
@@ -670,19 +687,23 @@ export function EditorJsQuizPlayer({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span className="font-mono font-medium">
-                    Вопрос {qNum} из {questionEntries.length} · {q.points} б.
+                    {t("quiz.questionCounter", {
+                      num: qNum,
+                      total: questionEntries.length,
+                      points: q.points,
+                    })}
                   </span>
                   <div className="flex items-center gap-2">
                     {isMissing && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-destructive-soft px-2 py-0.5 font-medium text-destructive">
                         <AlertCircle className="size-3" />
-                        Пропущен
+                        {t("quiz.missed")}
                       </span>
                     )}
                     <span className="font-mono">
                       {q.questionType === "multiple"
-                        ? "Несколько ответов"
-                        : "Один ответ"}
+                        ? t("quiz.multipleChoice")
+                        : t("quiz.singleChoice")}
                     </span>
                   </div>
                 </div>
@@ -756,7 +777,10 @@ export function EditorJsQuizPlayer({
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <span className="text-sm text-muted-foreground tabular-nums">
-              Отвечено {answeredCount} из {questionEntries.length}
+              {t("quiz.answeredCounter", {
+                answered: answeredCount,
+                total: questionEntries.length,
+              })}
             </span>
             <div className="flex flex-wrap items-center gap-3">
               {activeResult && (
@@ -765,7 +789,7 @@ export function EditorJsQuizPlayer({
                   variant="ghost"
                   onClick={() => setShowAttemptForm(false)}
                 >
-                  Отмена
+                  {t("common.cancel")}
                 </Button>
               )}
               <Button
@@ -774,7 +798,7 @@ export function EditorJsQuizPlayer({
                 isLoading={submitMutation.isPending}
                 disabled={remainingAttempts === 0}
               >
-                Отправить ответы
+                {t("quiz.submitAnswers")}
               </Button>
             </div>
           </div>
@@ -785,6 +809,7 @@ export function EditorJsQuizPlayer({
 }
 
 function EditorJsStaticBlock({ block }: { block: EditorJsBlock }) {
+  const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
   const data = block.data
 
@@ -826,12 +851,12 @@ function EditorJsStaticBlock({ block }: { block: EditorJsBlock }) {
           {copied ? (
             <>
               <Check className="size-3" />
-              Скопировано
+              {t("common.copied")}
             </>
           ) : (
             <>
               <Copy className="size-3" />
-              Копировать
+              {t("common.copy")}
             </>
           )}
         </button>

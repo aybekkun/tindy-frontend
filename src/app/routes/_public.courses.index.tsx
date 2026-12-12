@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { Squares } from "@/components/reactbits/squares"
-import { CourseCard } from "@/components/shared/course-card"
+import { CourseCard, CourseCardSkeleton } from "@/components/shared/course-card"
 import { Seo } from "@/components/shared/seo"
-import { Skeleton } from "@/components/ui/skeleton"
 import { resolveSiteUrl } from "@/config/env"
+import { useTranslation } from "@/hooks/use-translation"
 import { listCoursesOptions } from "@/lib/api/generated/@tanstack/react-query.gen"
 
 export const Route = createFileRoute("/_public/courses/")({
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/_public/courses/")({
 })
 
 function CoursesCatalogPage() {
+  const { t } = useTranslation()
   const coursesQuery = useQuery(
     listCoursesOptions({
       query: {
@@ -36,8 +37,8 @@ function CoursesCatalogPage() {
   return (
     <main className="pb-16 sm:pb-24 lg:pb-32">
       <Seo
-        title="Каталог курсов"
-        description="Практические видеокурсы по разработке и современным технологиям: уроки, материалы для скачивания, тесты и сертификаты с QR-верификацией."
+        title={t("courses.seoTitle")}
+        description={t("courses.seoDescription")}
         keywords={[
           "каталог курсов",
           "курсы программирования",
@@ -49,9 +50,8 @@ function CoursesCatalogPage() {
           {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: "Каталог курсов | Tindy",
-            description:
-              "Практические видеокурсы с конспектами, тестами и сертификатами с QR-верификацией.",
+            name: t("courses.collectionName"),
+            description: t("courses.collectionDesc"),
             url: resolveSiteUrl("/courses"),
             ...(courses.length > 0
               ? {
@@ -74,13 +74,13 @@ function CoursesCatalogPage() {
               {
                 "@type": "ListItem",
                 position: 1,
-                name: "Главная",
+                name: t("header.home"),
                 item: resolveSiteUrl("/"),
               },
               {
                 "@type": "ListItem",
                 position: 2,
-                name: "Курсы",
+                name: t("header.courses"),
                 item: resolveSiteUrl("/courses"),
               },
             ],
@@ -97,11 +97,10 @@ function CoursesCatalogPage() {
           />
           <div className="max-w-2xl">
             <h1 className="font-display text-[1.75rem] leading-[1.1] font-semibold tracking-tight sm:text-display-xl">
-              Практические курсы по современным технологиям
+              {t("courses.heroTitle")}
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-inverse-foreground/75 sm:mt-4 sm:text-lg">
-              Видеоуроки, прикреплённые материалы, интерактивные тесты и
-              сертификаты с QR-верификацией.
+              {t("courses.heroSubtitle")}
             </p>
           </div>
         </div>
@@ -111,14 +110,16 @@ function CoursesCatalogPage() {
         {coursesQuery.isPending ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-80 w-full rounded-2xl" />
+              <CourseCardSkeleton key={idx} />
             ))}
           </div>
         ) : courses.length === 0 ? (
           <div className="rounded-3xl border border-border bg-card p-10 text-center">
-            <p className="font-display text-lg font-medium">Курсы не найдены</p>
+            <p className="font-display text-lg font-medium">
+              {t("courses.emptyTitle")}
+            </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Опубликованные курсы скоро появятся в каталоге.
+              {t("courses.emptyDesc")}
             </p>
           </div>
         ) : (

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react"
 import { cn } from "cn"
 import DOMPurify from "dompurify"
 
+import { useTranslation } from "@/hooks/use-translation"
 import { parseDurationClock } from "@/utils/format"
 
 if (typeof window !== "undefined") {
@@ -86,6 +87,9 @@ export function RichTextViewer({
   className,
   onTimecodeClick,
 }: RichTextViewerProps) {
+  const { t } = useTranslation()
+  const copyLabel = t("common.copy")
+  const copiedLabel = t("common.copied")
   const containerRef = useRef<HTMLDivElement | null>(null)
   const onTimecodeClickRef = useRef(onTimecodeClick)
 
@@ -117,7 +121,7 @@ export function RichTextViewer({
       const button = document.createElement("button")
       button.type = "button"
       button.dataset.copyCode = "true"
-      button.textContent = "Копировать"
+      button.textContent = copyLabel
       button.className =
         "absolute top-2.5 right-2.5 rounded-lg border border-border bg-card/95 px-2.5 py-1 font-sans text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-secondary"
 
@@ -125,10 +129,10 @@ export function RichTextViewer({
       const handleCopy = () => {
         const codeText = pre.querySelector("code")?.textContent ?? pre.textContent ?? ""
         void navigator.clipboard?.writeText(codeText).then(() => {
-          button.textContent = "Скопировано"
+          button.textContent = copiedLabel
           if (resetTimer) window.clearTimeout(resetTimer)
           resetTimer = window.setTimeout(() => {
-            button.textContent = "Копировать"
+            button.textContent = copyLabel
           }, 2000)
         })
       }
@@ -159,7 +163,7 @@ export function RichTextViewer({
       container.removeEventListener("click", handleContainerClick)
       for (const cleanup of cleanups) cleanup()
     }
-  }, [cleanHtml])
+  }, [cleanHtml, copyLabel, copiedLabel])
 
   if (!cleanHtml) return null
 

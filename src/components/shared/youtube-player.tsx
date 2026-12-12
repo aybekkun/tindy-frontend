@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Play, RotateCcw, VideoOff } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/hooks/use-translation"
 import { extractYoutubeId, formatDurationClock } from "@/utils/format"
 
 interface YouTubePlayerApi {
@@ -97,11 +98,13 @@ export interface YouTubePlayerProps {
 
 export function YouTubePlayer({
   url,
-  title = "Видеоурок",
+  title,
   initialSeconds = 0,
   seekRequest = null,
   onTimeUpdate,
 }: YouTubePlayerProps) {
+  const { t } = useTranslation()
+  const resolvedTitle = title ?? t("player.defaultTitle")
   const videoId = extractYoutubeId(url)
   const mountRef = useRef<HTMLDivElement | null>(null)
   const playerRef = useRef<YouTubePlayerApi | null>(null)
@@ -166,7 +169,7 @@ export function YouTubePlayer({
           onReady: (event) => {
             const iframe = container.querySelector("iframe")
             if (iframe) {
-              iframe.title = title
+              iframe.title = resolvedTitle
               iframe.className = "absolute inset-0 h-full w-full border-0"
               iframe.setAttribute(
                 "referrerpolicy",
@@ -212,7 +215,7 @@ export function YouTubePlayer({
       }
       playerRef.current = null
     }
-  }, [isActivated, videoId, title])
+  }, [isActivated, videoId, resolvedTitle])
 
   useEffect(() => {
     if (!seekRequest || !playerRef.current) return
@@ -231,9 +234,11 @@ export function YouTubePlayer({
         <span className="flex size-12 items-center justify-center rounded-full bg-secondary text-muted-foreground">
           <VideoOff className="size-5" />
         </span>
-        <p className="font-medium text-foreground">Видео недоступно</p>
+        <p className="font-medium text-foreground">
+          {t("player.unavailableTitle")}
+        </p>
         <p className="max-w-md text-sm text-muted-foreground">
-          Ссылка на YouTube для этого урока ещё не добавлена.
+          {t("player.unavailableDesc")}
         </p>
       </div>
     )
@@ -264,7 +269,7 @@ export function YouTubePlayer({
           <button
             type="button"
             onClick={() => setIsPlayerActivated(true)}
-            aria-label={`Воспроизвести видео: ${title}`}
+            aria-label={t("player.playAria", { title: resolvedTitle })}
             className="group relative flex h-full w-full cursor-pointer items-center justify-center overflow-hidden bg-inverse text-white focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
           >
             <img
@@ -273,7 +278,7 @@ export function YouTubePlayer({
                   ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
                   : `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`
               }
-              alt={title}
+              alt={resolvedTitle}
               loading="eager"
               decoding="sync"
               fetchPriority="high"
@@ -301,7 +306,7 @@ export function YouTubePlayer({
             src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1${
               fallbackStart >= 5 ? `&start=${Math.floor(fallbackStart)}` : ""
             }`}
-            title={title}
+            title={resolvedTitle}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
@@ -315,7 +320,7 @@ export function YouTubePlayer({
       {showResumedBanner && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-xs text-muted-foreground">
           <span>
-            {isActivated ? "Продолжено с " : "Остановился на "}
+            {isActivated ? t("player.resumedFrom") : t("player.stoppedAt")}
             <strong className="font-mono text-foreground">
               {formatDurationClock(initialStart)}
             </strong>
@@ -327,7 +332,7 @@ export function YouTubePlayer({
             onClick={handleRestart}
           >
             <RotateCcw className="size-3.5" />
-            Смотреть сначала
+            {t("player.watchFromStart")}
           </Button>
         </div>
       )}

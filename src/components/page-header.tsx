@@ -2,6 +2,7 @@ import { ArrowLeftIcon } from "lucide-react"
 import * as React from "react"
 
 import { Button } from "@/components/ui/button"
+import { useTranslation } from "@/hooks/use-translation"
 
 export type PageHeaderProps = {
   title: React.ReactNode
@@ -21,6 +22,7 @@ export function PageHeader({
   onBack,
   children,
 }: PageHeaderProps) {
+  const { t } = useTranslation()
   const headerContent = (
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0 flex-1 space-y-1">
@@ -31,7 +33,7 @@ export function PageHeader({
               variant="ghost"
               size="icon-sm"
               onClick={onBack}
-              aria-label="Назад"
+              aria-label={t("common.back")}
             >
               <ArrowLeftIcon />
             </Button>

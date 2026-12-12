@@ -6,30 +6,9 @@ import { Award, BookOpen, Shield, User as UserIcon } from "lucide-react"
 import { PublicFooter } from "@/components/layout/public-footer"
 import { PublicHeader } from "@/components/layout/public-header"
 import { UserAvatar } from "@/components/shared/user-avatar"
+import { useTranslation } from "@/hooks/use-translation"
 import type { User } from "@/types/api"
 import { formatPhone } from "@/utils/format"
-
-const NAV_ITEMS = [
-  { to: "/account" as const, label: "Моё обучение", icon: BookOpen, exact: true },
-  {
-    to: "/account/certificates" as const,
-    label: "Сертификаты",
-    icon: Award,
-    exact: false,
-  },
-  {
-    to: "/account/settings" as const,
-    label: "Профиль и тема",
-    icon: UserIcon,
-    exact: false,
-  },
-  {
-    to: "/account/sessions" as const,
-    label: "Сессии",
-    icon: Shield,
-    exact: false,
-  },
-]
 
 export function AccountShell({
   user,
@@ -38,7 +17,35 @@ export function AccountShell({
   user: User
   children: ReactNode
 }) {
+  const { t } = useTranslation()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
+
+  const navItems = [
+    {
+      to: "/account" as const,
+      label: t("account.nav.learning"),
+      icon: BookOpen,
+      exact: true,
+    },
+    {
+      to: "/account/certificates" as const,
+      label: t("account.nav.certificates"),
+      icon: Award,
+      exact: false,
+    },
+    {
+      to: "/account/settings" as const,
+      label: t("account.nav.profileTheme"),
+      icon: UserIcon,
+      exact: false,
+    },
+    {
+      to: "/account/sessions" as const,
+      label: t("account.nav.sessions"),
+      icon: Shield,
+      exact: false,
+    },
+  ]
 
   return (
     <div className="flex min-h-svh flex-col overflow-x-clip bg-stone-100 dark:bg-background">
@@ -57,19 +64,23 @@ export function AccountShell({
               />
               <div className="min-w-0">
                 <p className="truncate font-display text-base font-medium">
-                  {user.fullName || "Ученик Tindy"}
+                  {user.fullName || t("common.studentFallback")}
                 </p>
                 <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
-                  {user.phone ? formatPhone(user.phone) : (user.email ?? "—")}
+                  {user.phone
+                    ? formatPhone(user.phone)
+                    : user.contactPhone
+                      ? formatPhone(user.contactPhone)
+                      : (user.email ?? "—")}
                 </p>
               </div>
             </div>
 
             <nav
-              aria-label="Меню кабинета"
+              aria-label={t("account.nav.aria")}
               className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0"
             >
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const active = item.exact
                   ? pathname === item.to
                   : pathname.startsWith(item.to)

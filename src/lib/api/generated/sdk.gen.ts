@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CompleteLessonData, CompleteLessonErrors, CompleteLessonResponses, DownloadLessonAttachmentData, DownloadLessonAttachmentErrors, GetCourseBySlugData, GetCourseBySlugErrors, GetCourseBySlugResponses, GetCourseProgressData, GetCourseProgressErrors, GetCourseProgressResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetLandingPageData, GetLandingPageResponses, GetLessonByIdData, GetLessonByIdErrors, GetLessonByIdResponses, GetLivenessData, GetLivenessResponses, GetMeData, GetMeErrors, GetMeResponses, GetMyLearningOverviewData, GetMyLearningOverviewErrors, GetMyLearningOverviewResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetSiteSettingsData, GetSiteSettingsResponses, IssueCertificateData, IssueCertificateErrors, IssueCertificateResponses, ListCoursesData, ListCoursesErrors, ListCoursesResponses, ListMyCertificatesData, ListMyCertificatesErrors, ListMyCertificatesResponses, ListMyEnrolledCoursesData, ListMyEnrolledCoursesErrors, ListMyEnrolledCoursesResponses, ListMyQuizAttemptsData, ListMyQuizAttemptsErrors, ListMyQuizAttemptsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, RevokeMySessionData, RevokeMySessionErrors, RevokeMySessionResponses, SubmitQuizAttemptData, SubmitQuizAttemptErrors, SubmitQuizAttemptResponses, UncompleteLessonData, UncompleteLessonErrors, UncompleteLessonResponses, UpdateLessonStudyStateData, UpdateLessonStudyStateErrors, UpdateLessonStudyStateResponses, UpdateMyProfileData, UpdateMyProfileErrors, UpdateMyProfileResponses, VerifyCertificateData, VerifyCertificateErrors, VerifyCertificateResponses } from './types.gen';
+import type { CompleteLessonData, CompleteLessonErrors, CompleteLessonResponses, CreatePaymeCheckoutData, CreatePaymeCheckoutErrors, CreatePaymeCheckoutResponses, DownloadLessonAttachmentData, DownloadLessonAttachmentErrors, GetCourseBySlugData, GetCourseBySlugErrors, GetCourseBySlugResponses, GetCourseProgressData, GetCourseProgressErrors, GetCourseProgressResponses, GetHealthData, GetHealthErrors, GetHealthResponses, GetLandingPageData, GetLandingPageResponses, GetLessonByIdData, GetLessonByIdErrors, GetLessonByIdResponses, GetLivenessData, GetLivenessResponses, GetMeData, GetMeErrors, GetMeResponses, GetMyLearningOverviewData, GetMyLearningOverviewErrors, GetMyLearningOverviewResponses, GetPaymeOrderStatusData, GetPaymeOrderStatusErrors, GetPaymeOrderStatusResponses, GetReadinessData, GetReadinessErrors, GetReadinessResponses, GetSiteSettingsData, GetSiteSettingsResponses, IssueCertificateData, IssueCertificateErrors, IssueCertificateResponses, ListCoursesData, ListCoursesErrors, ListCoursesResponses, ListMyCertificatesData, ListMyCertificatesErrors, ListMyCertificatesResponses, ListMyEnrolledCoursesData, ListMyEnrolledCoursesErrors, ListMyEnrolledCoursesResponses, ListMyQuizAttemptsData, ListMyQuizAttemptsErrors, ListMyQuizAttemptsResponses, ListMySessionsData, ListMySessionsErrors, ListMySessionsResponses, RevokeMySessionData, RevokeMySessionErrors, RevokeMySessionResponses, SetMyPasswordData, SetMyPasswordErrors, SetMyPasswordResponses, SubmitQuizAttemptData, SubmitQuizAttemptErrors, SubmitQuizAttemptResponses, UncompleteLessonData, UncompleteLessonErrors, UncompleteLessonResponses, UpdateLessonStudyStateData, UpdateLessonStudyStateErrors, UpdateLessonStudyStateResponses, UpdateMyProfileData, UpdateMyProfileErrors, UpdateMyProfileResponses, VerifyCertificateData, VerifyCertificateErrors, VerifyCertificateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -117,6 +117,26 @@ export const revokeMySession = <ThrowOnError extends boolean = false>(options: O
         }],
     url: '/api/v1/auth/sessions/{id}',
     ...options
+});
+
+/**
+ * Set initial password for OAuth or Telegram user
+ *
+ * Allows an authenticated user without an existing password to set their initial password.
+ */
+export const setMyPassword = <ThrowOnError extends boolean = false>(options: Options<SetMyPasswordData, ThrowOnError>): RequestResult<SetMyPasswordResponses, SetMyPasswordErrors, ThrowOnError> => (options.client ?? client).post<SetMyPasswordResponses, SetMyPasswordErrors, ThrowOnError>({
+    responseType: 'json',
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/auth/me/password',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**
@@ -361,5 +381,41 @@ export const listMyCertificates = <ThrowOnError extends boolean = false>(options
 export const verifyCertificate = <ThrowOnError extends boolean = false>(options: Options<VerifyCertificateData, ThrowOnError>): RequestResult<VerifyCertificateResponses, VerifyCertificateErrors, ThrowOnError> => (options.client ?? client).get<VerifyCertificateResponses, VerifyCertificateErrors, ThrowOnError>({
     responseType: 'json',
     url: '/api/v1/certificates/verify/{code}',
+    ...options
+});
+
+/**
+ * Create Payme checkout order for a course
+ *
+ * Creates (or reuses) a Payme payment order and returns checkout redirect URL, or enrolls immediately for free courses.
+ */
+export const createPaymeCheckout = <ThrowOnError extends boolean = false>(options: Options<CreatePaymeCheckoutData, ThrowOnError>): RequestResult<CreatePaymeCheckoutResponses, CreatePaymeCheckoutErrors, ThrowOnError> => (options.client ?? client).post<CreatePaymeCheckoutResponses, CreatePaymeCheckoutErrors, ThrowOnError>({
+    responseType: 'json',
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/payme/checkout',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Payme payment order status
+ *
+ * Returns current status of a Payme payment order owned by the authenticated student (or admin).
+ */
+export const getPaymeOrderStatus = <ThrowOnError extends boolean = false>(options: Options<GetPaymeOrderStatusData, ThrowOnError>): RequestResult<GetPaymeOrderStatusResponses, GetPaymeOrderStatusErrors, ThrowOnError> => (options.client ?? client).get<GetPaymeOrderStatusResponses, GetPaymeOrderStatusErrors, ThrowOnError>({
+    responseType: 'json',
+    security: [{
+            in: 'cookie',
+            name: 'better-auth.session_token',
+            type: 'apiKey'
+        }],
+    url: '/api/v1/payme/orders/{orderId}',
     ...options
 });

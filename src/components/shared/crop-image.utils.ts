@@ -1,3 +1,5 @@
+import { translate } from "@/lib/i18n"
+
 export interface CropAreaPixels {
   x: number
   y: number
@@ -18,7 +20,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     const image = new Image()
     image.addEventListener("load", () => resolve(image))
     image.addEventListener("error", () =>
-      reject(new Error("Не удалось загрузить изображение для обрезки"))
+      reject(new Error(translate("crop.loadError")))
     )
     image.setAttribute("crossOrigin", "anonymous")
     image.src = src
@@ -134,7 +136,7 @@ export async function cropImageToFile(
   }
 
   if (!blob) {
-    throw new Error("Не удалось сформировать файл изображения")
+    throw new Error(translate("crop.generateError"))
   }
 
   const baseName = fileName.replace(/\.[^.]+$/, "") || "image"

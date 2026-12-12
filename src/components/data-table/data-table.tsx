@@ -50,6 +50,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useTranslation } from "@/hooks/use-translation"
 import type { UseFiltersReturn } from "@/hooks/use-filters"
 
 export type TableDensity = "large" | "middle" | "small"
@@ -121,13 +122,16 @@ export function DataTable<
   onPageChange: propOnPageChange,
   search: propSearch,
   onSearchChange: propOnSearchChange,
-  searchPlaceholder = "Поиск...",
+  searchPlaceholder,
   onRefresh,
   filters,
   title,
   extra,
-  emptyMessage = "Ничего не найдено.",
+  emptyMessage,
 }: DataTableProps<T, TFilters>) {
+  const { t } = useTranslation()
+  const resolvedSearchPlaceholder = searchPlaceholder ?? t("common.search")
+  const resolvedEmptyMessage = emptyMessage ?? t("common.nothingFound")
   const shellRef = React.useRef<HTMLDivElement>(null)
 
   const [hidden, setHidden] = React.useState<Set<string>>(() => new Set())
@@ -262,15 +266,15 @@ export function DataTable<
                 <SearchIcon />
               </InputGroupAddon>
               <InputGroupInput
-                aria-label={searchPlaceholder}
-                placeholder={searchPlaceholder}
+                aria-label={resolvedSearchPlaceholder}
+                placeholder={resolvedSearchPlaceholder}
                 value={searchInput}
                 onChange={(event) => handleSearchChange(event.target.value)}
               />
               {searchInput ? (
                 <InputGroupAddon align="inline-end">
                   <InputGroupButton
-                    aria-label="Очистить поиск"
+                    aria-label={t("common.clearSearch")}
                     onClick={() => handleSearchChange("")}
                   >
                     <XIcon />
@@ -290,8 +294,8 @@ export function DataTable<
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Обновить"
-                title="Обновить"
+                aria-label={t("common.refresh")}
+                title={t("common.refresh")}
                 onClick={onRefresh}
                 disabled={loading}
               >
@@ -305,27 +309,27 @@ export function DataTable<
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="Плотность строк"
-                  title="Плотность строк"
+                  aria-label={t("table.densityAria")}
+                  title={t("table.densityAria")}
                 >
                   <Rows3Icon />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-40">
-                <DropdownMenuLabel>Плотность</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("table.densityLabel")}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuRadioGroup
                   value={density}
                   onValueChange={(value) => setDensity(value as TableDensity)}
                 >
                   <DropdownMenuRadioItem value="large">
-                    Свободная
+                    {t("table.densityLarge")}
                   </DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="middle">
-                    Обычная
+                    {t("table.densityMiddle")}
                   </DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="small">
-                    Компактная
+                    {t("table.densitySmall")}
                   </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
               </DropdownMenuContent>
@@ -338,14 +342,14 @@ export function DataTable<
                     type="button"
                     variant="ghost"
                     size="icon-sm"
-                    aria-label="Столбцы"
-                    title="Столбцы"
+                    aria-label={t("table.columns")}
+                    title={t("table.columns")}
                   >
                     <Settings2Icon />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuLabel>Столбцы</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("table.columns")}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   {hideableColumns.map(({ col, colKey }) => (
                     <DropdownMenuCheckboxItem
@@ -359,7 +363,7 @@ export function DataTable<
                   ))}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => setHidden(new Set())}>
-                    Сбросить столбцы
+                    {t("table.resetColumns")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -370,9 +374,15 @@ export function DataTable<
               variant="ghost"
               size="icon-sm"
               aria-label={
-                fullscreen ? "Выйти из полного экрана" : "На весь экран"
+                fullscreen
+                  ? t("table.exitFullscreen")
+                  : t("table.enterFullscreen")
               }
-              title={fullscreen ? "Выйти из полного экрана" : "На весь экран"}
+              title={
+                fullscreen
+                  ? t("table.exitFullscreen")
+                  : t("table.enterFullscreen")
+              }
               onClick={toggleFullscreen}
             >
               {fullscreen ? <Minimize2Icon /> : <Maximize2Icon />}
@@ -449,7 +459,7 @@ export function DataTable<
                     colSpan={Math.max(1, visibleColumns.length)}
                     className="h-24 text-center text-muted-foreground"
                   >
-                    {emptyMessage}
+                    {resolvedEmptyMessage}
                   </TableCell>
                 </TableRow>
               )}
@@ -458,13 +468,13 @@ export function DataTable<
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t px-4 py-3 text-sm">
             <span className="text-muted-foreground tabular-nums">
-              Всего:{" "}
+              {t("table.total")}{" "}
               <span className="font-medium text-foreground">{total}</span>
             </span>
 
             <div className="flex flex-wrap items-center gap-4 sm:gap-6">
               <div className="flex items-center gap-2">
-                <span className="text-muted-foreground">Строк:</span>
+                <span className="text-muted-foreground">{t("table.rows")}</span>
                 <Select
                   value={String(pageSize)}
                   onValueChange={(value) => handlePageChange(1, Number(value))}
@@ -493,7 +503,7 @@ export function DataTable<
                   type="button"
                   variant="outline"
                   size="icon-sm"
-                  aria-label="Первая страница"
+                  aria-label={t("table.firstPage")}
                   disabled={!canPrevious}
                   onClick={() => handlePageChange(1, pageSize)}
                 >
@@ -503,7 +513,7 @@ export function DataTable<
                   type="button"
                   variant="outline"
                   size="icon-sm"
-                  aria-label="Предыдущая страница"
+                  aria-label={t("table.prevPage")}
                   disabled={!canPrevious}
                   onClick={() => handlePageChange(page - 1, pageSize)}
                 >
@@ -513,7 +523,7 @@ export function DataTable<
                   type="button"
                   variant="outline"
                   size="icon-sm"
-                  aria-label="Следующая страница"
+                  aria-label={t("table.nextPage")}
                   disabled={!canNext}
                   onClick={() => handlePageChange(page + 1, pageSize)}
                 >
@@ -523,7 +533,7 @@ export function DataTable<
                   type="button"
                   variant="outline"
                   size="icon-sm"
-                  aria-label="Последняя страница"
+                  aria-label={t("table.lastPage")}
                   disabled={!canNext}
                   onClick={() => handlePageChange(pageCount, pageSize)}
                 >

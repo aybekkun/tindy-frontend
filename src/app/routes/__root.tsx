@@ -10,6 +10,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools"
 import { Seo } from "@/components/shared/seo"
 import { Button } from "@/components/ui/button"
 import { env } from "@/config/env"
+import { useTranslation } from "@/hooks/use-translation"
 import {
   markUnauthenticated,
   syncAuthenticatedUser,
@@ -27,6 +28,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 })
 
 function RootComponent() {
+  const { t } = useTranslation()
   const { queryClient } = Route.useRouteContext()
   const status = useAuthStore((s) => s.status)
   const sessionQuery = useSession()
@@ -50,7 +52,7 @@ function RootComponent() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-md"
       >
-        Перейти к основному содержимому
+        {t("common.skipToContent")}
       </a>
       <Outlet />
       {env.IS_DEV ? <TanStackRouterDevtools position="bottom-right" /> : null}
@@ -59,18 +61,20 @@ function RootComponent() {
 }
 
 function NotFoundComponent() {
+  const { t } = useTranslation()
+
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-4 bg-background p-6 text-center">
-      <Seo title="Страница не найдена" noIndex />
+      <Seo title={t("seo.notFoundTitle")} noIndex />
       <p className="font-mono text-sm font-medium text-muted-foreground">404</p>
       <h1 className="font-display text-2xl font-medium tracking-tight">
-        Страница не найдена
+        {t("seo.notFoundTitle")}
       </h1>
       <p className="max-w-md text-sm text-muted-foreground">
-        Запрашиваемая страница не существует или была перемещена.
+        {t("seo.notFoundDesc")}
       </p>
       <Button asChild>
-        <Link to="/">На главную</Link>
+        <Link to="/">{t("common.toHome")}</Link>
       </Button>
     </div>
   )

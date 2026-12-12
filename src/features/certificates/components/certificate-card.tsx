@@ -18,6 +18,7 @@ import {
   buildGuillocheWavePaths,
   renderBlueStippleWaveCanvas,
 } from "@/features/certificates/utils/certificate-security-art"
+import { useTranslation } from "@/hooks/use-translation"
 import type { CertificateDto, CertificateVerifyDto } from "@/types/api"
 import { formatShortDate } from "@/utils/format"
 
@@ -35,6 +36,7 @@ export function CertificateCard({
   certificate,
   showVerifyLink = true,
 }: CertificateCardProps) {
+  const { t, currentLang } = useTranslation()
   const qrCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const bgCanvasRef = useRef<HTMLCanvasElement | null>(null)
 
@@ -52,9 +54,9 @@ export function CertificateCard({
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(certificate.verificationUrl)
-      toast.success("Ссылка на проверку сертификата скопирована")
+      toast.success(t("cert.card.linkCopied"))
     } catch {
-      toast.error("Не удалось скопировать ссылку")
+      toast.error(t("cert.card.linkCopyError"))
     }
   }
 
@@ -62,8 +64,11 @@ export function CertificateCard({
     if (typeof navigator !== "undefined" && "share" in navigator) {
       try {
         await navigator.share({
-          title: `Сертификат Tindy — ${certificate.courseTitle}`,
-          text: `${certificate.studentFullName} успешно завершил(а) курс «${certificate.courseTitle}» на Tindy`,
+          title: t("cert.card.shareTitle", { course: certificate.courseTitle }),
+          text: t("cert.card.shareText", {
+            name: certificate.studentFullName,
+            course: certificate.courseTitle,
+          }),
           url: certificate.verificationUrl,
         })
         return
@@ -188,7 +193,7 @@ export function CertificateCard({
             </div>
 
             <p className="mt-5 font-mono text-[11px] font-medium tracking-[0.16em] text-sky-200/75 uppercase">
-              Сертификат о прохождении курса
+              {t("cert.card.eyebrow")}
             </p>
             <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight break-words text-white sm:text-[2rem]">
               {certificate.studentFullName}
@@ -200,7 +205,7 @@ export function CertificateCard({
             <div className="mt-6 grid grid-cols-1 gap-3 border-t border-sky-300/15 pt-4 text-xs sm:grid-cols-2 sm:gap-6">
               <div className="min-w-0">
                 <span className="block font-mono text-[10px] tracking-wider text-sky-200/55 uppercase">
-                  Преподаватель
+                  {t("cert.card.teacher")}
                 </span>
                 <span className="mt-0.5 block truncate font-medium text-sky-50">
                   {certificate.teacherName}
@@ -208,10 +213,10 @@ export function CertificateCard({
               </div>
               <div>
                 <span className="block font-mono text-[10px] tracking-wider text-sky-200/55 uppercase">
-                  Дата выдачи
+                  {t("cert.card.issuedDate")}
                 </span>
                 <span className="mt-0.5 block font-medium text-sky-50 tabular-nums">
-                  {formatShortDate(certificate.issuedAt)}
+                  {formatShortDate(certificate.issuedAt, currentLang)}
                 </span>
               </div>
             </div>
@@ -251,15 +256,15 @@ export function CertificateCard({
             }
           >
             <Download />
-            Скачать PDF
+            {t("cert.card.downloadPdf")}
           </Button>
           <Button size="sm" variant="outline" onClick={handleShare}>
             <Share2 />
-            Поделиться
+            {t("common.share")}
           </Button>
           <Button size="sm" variant="ghost" onClick={handleCopy}>
             <Copy />
-            Копировать ссылку
+            {t("cert.card.copyLink")}
           </Button>
         </div>
 
@@ -269,7 +274,7 @@ export function CertificateCard({
               to="/certificates/verify/$code"
               params={{ code: certificate.code }}
             >
-              Страница проверки
+              {t("cert.card.verifyPage")}
               <ExternalLink />
             </Link>
           </Button>

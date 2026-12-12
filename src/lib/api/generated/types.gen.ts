@@ -31,6 +31,34 @@ export type OffsetPaginationMeta = {
     hasPrevious: boolean;
 };
 
+export type PaymeOrderStatusDto = {
+    orderId: string;
+    status: 'PENDING' | 'PAID' | 'CANCELED' | 'FAILED' | 'REFUNDED';
+    amount: number;
+    currency: string;
+    courseId: string;
+    courseSlug: string;
+    payUrl: string | null;
+    paidAt: string | null;
+    createdAt: string;
+};
+
+export type PaymeCheckoutDto = {
+    orderId: string | null;
+    status: 'PENDING' | 'PAID';
+    amount: number;
+    currency: string;
+    payUrl: string | null;
+    courseId: string;
+    courseSlug: string;
+    enrolledImmediately: boolean;
+};
+
+export type CreatePaymeCheckoutInput = {
+    courseId: string;
+    lang?: 'ru' | 'uz' | 'en';
+};
+
 export type CertificateVerifyDto = {
     valid: boolean;
     code: string;
@@ -347,6 +375,10 @@ export type MessageResult = {
     message: string;
 };
 
+export type SetMyPasswordInput = {
+    newPassword: string;
+};
+
 export type SessionDto = {
     id: string;
     isCurrent?: boolean;
@@ -360,11 +392,13 @@ export type SessionDto = {
 export type UserDto = {
     id: string;
     phone: string | null;
+    contactPhone: string | null;
     email: string | null;
     fullName: string | null;
     avatarUrl: string | null;
     bio: string | null;
     role: 'SUPER_ADMIN' | 'ADMIN' | 'TEACHER' | 'STUDENT';
+    hasPassword: boolean;
     telegramLinked: boolean;
     googleLinked: boolean;
     githubLinked: boolean;
@@ -377,7 +411,7 @@ export type UserDto = {
 export type UpdateMyProfileInput = {
     fullName?: string | null;
     bio?: string | null;
-    phone?: string | null;
+    contactPhone?: string | null;
     removeAvatar?: boolean;
 };
 
@@ -644,6 +678,48 @@ export type RevokeMySessionResponses = {
 };
 
 export type RevokeMySessionResponse = RevokeMySessionResponses[keyof RevokeMySessionResponses];
+
+export type SetMyPasswordData = {
+    body: SetMyPasswordInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/auth/me/password';
+};
+
+export type SetMyPasswordErrors = {
+    /**
+     * Default Response
+     */
+    400: ApiErrorResponse;
+    /**
+     * Default Response
+     */
+    401: ApiErrorResponse;
+    /**
+     * Default Response
+     */
+    403: ApiErrorResponse;
+    /**
+     * Default Response
+     */
+    409: ApiErrorResponse;
+};
+
+export type SetMyPasswordError = SetMyPasswordErrors[keyof SetMyPasswordErrors];
+
+export type SetMyPasswordResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        success: true;
+        data: MessageResult;
+        pagination?: PaginationMeta;
+        requestId: string;
+    };
+};
+
+export type SetMyPasswordResponse = SetMyPasswordResponses[keyof SetMyPasswordResponses];
 
 export type GetLandingPageData = {
     body?: never;
@@ -1275,3 +1351,85 @@ export type VerifyCertificateResponses = {
 };
 
 export type VerifyCertificateResponse = VerifyCertificateResponses[keyof VerifyCertificateResponses];
+
+export type CreatePaymeCheckoutData = {
+    body: CreatePaymeCheckoutInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/payme/checkout';
+};
+
+export type CreatePaymeCheckoutErrors = {
+    /**
+     * Default Response
+     */
+    400: ApiErrorResponse;
+    /**
+     * Default Response
+     */
+    401: ApiErrorResponse;
+    /**
+     * Default Response
+     */
+    404: ApiErrorResponse;
+    /**
+     * Default Response
+     */
+    409: ApiErrorResponse;
+    /**
+     * Default Response
+     */
+    503: ApiErrorResponse;
+};
+
+export type CreatePaymeCheckoutError = CreatePaymeCheckoutErrors[keyof CreatePaymeCheckoutErrors];
+
+export type CreatePaymeCheckoutResponses = {
+    /**
+     * Default Response
+     */
+    201: {
+        success: true;
+        data: PaymeCheckoutDto;
+        pagination?: PaginationMeta;
+        requestId: string;
+    };
+};
+
+export type CreatePaymeCheckoutResponse = CreatePaymeCheckoutResponses[keyof CreatePaymeCheckoutResponses];
+
+export type GetPaymeOrderStatusData = {
+    body?: never;
+    path: {
+        orderId: string;
+    };
+    query?: never;
+    url: '/api/v1/payme/orders/{orderId}';
+};
+
+export type GetPaymeOrderStatusErrors = {
+    /**
+     * Default Response
+     */
+    401: ApiErrorResponse;
+    /**
+     * Default Response
+     */
+    404: ApiErrorResponse;
+};
+
+export type GetPaymeOrderStatusError = GetPaymeOrderStatusErrors[keyof GetPaymeOrderStatusErrors];
+
+export type GetPaymeOrderStatusResponses = {
+    /**
+     * Default Response
+     */
+    200: {
+        success: true;
+        data: PaymeOrderStatusDto;
+        pagination?: PaginationMeta;
+        requestId: string;
+    };
+};
+
+export type GetPaymeOrderStatusResponse = GetPaymeOrderStatusResponses[keyof GetPaymeOrderStatusResponses];

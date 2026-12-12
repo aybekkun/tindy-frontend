@@ -8,6 +8,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { useTranslation } from "@/hooks/use-translation"
 import type {
   CourseProgramLessonDto,
   CourseSectionDto,
@@ -27,6 +28,7 @@ export function CourseProgram({
   nextLessonId,
   onLockedClick,
 }: CourseProgramProps) {
+  const { t, currentLang } = useTranslation()
   const numbers = new Map<string, number>()
   ;[
     ...sections.flatMap((s) => s.lessons),
@@ -94,8 +96,14 @@ export function CourseProgram({
                       {section.title}
                     </span>
                     <span className="mt-0.5 block text-sm font-normal text-muted-foreground">
-                      {pluralize(section.lessons.length, LESSON_FORMS)}
-                      {doneCount > 0 && !isDone && ` · пройдено ${doneCount}`}
+                      {pluralize(
+                        section.lessons.length,
+                        LESSON_FORMS,
+                        currentLang
+                      )}
+                      {doneCount > 0 &&
+                        !isDone &&
+                        ` · ${t("course.program.completedCount", { count: doneCount })}`}
                     </span>
                   </span>
                 </span>
@@ -146,6 +154,7 @@ function LessonRow({
   number: number
   onLockedClick?: () => void
 }) {
+  const { t } = useTranslation()
   const isNext = !lesson.isLocked && lesson.id === nextLessonId
 
   const inner = (
@@ -188,13 +197,13 @@ function LessonRow({
 
       {lesson.isFreePreview && lesson.isLocked === false && (
         <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-brand">
-          Превью
+          {t("course.program.preview")}
         </span>
       )}
 
       {lesson.isLocked && (
         <Lock
-          aria-label="Доступ закрыт"
+          aria-label={t("course.program.lockedAria")}
           className="size-4 shrink-0 text-muted-foreground"
         />
       )}
