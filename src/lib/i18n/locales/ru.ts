@@ -47,6 +47,7 @@ export const ru = {
   "header.home": "Главная",
   "header.courses": "Курсы",
   "header.catalog": "Каталог курсов",
+  "header.tools": "Инструменты",
   "header.account": "Кабинет",
   "header.myLearning": "Моё обучение",
   "header.certificates": "Сертификаты",

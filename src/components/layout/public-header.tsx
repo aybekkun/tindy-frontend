@@ -11,6 +11,7 @@ import {
   Moon,
   Settings,
   Sun,
+  Wrench,
 } from "lucide-react"
 
 import { AccessibilityMenu } from "@/components/shared/accessibility-menu"
@@ -53,9 +54,14 @@ export function PublicHeader() {
     },
   })
 
-  const navItems = [
-    { label: t("header.home"), to: "/" as const },
-    { label: t("header.courses"), to: "/courses" as const },
+  const navItems: Array<{
+    label: string
+    to: "/" | "/courses" | "/tools" | "/account"
+    preload?: false
+  }> = [
+    { label: t("header.home"), to: "/" },
+    { label: t("header.courses"), to: "/courses" },
+    { label: t("header.tools"), to: "/tools", preload: false },
     ...(user ? [{ label: t("header.account"), to: "/account" as const }] : []),
   ]
 
@@ -95,6 +101,7 @@ export function PublicHeader() {
                   <Link
                     key={item.to}
                     to={item.to}
+                    preload={item.preload}
                     className={cn(
                       "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                       active
@@ -199,6 +206,15 @@ export function PublicHeader() {
                   >
                     <BookOpen className="size-4" />
                     {t("header.catalog")}
+                  </Link>
+                  <Link
+                    to="/tools"
+                    preload={false}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-secondary"
+                  >
+                    <Wrench className="size-4" />
+                    {t("header.tools")}
                   </Link>
                   {user ? (
                     <>

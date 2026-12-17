@@ -49,6 +49,7 @@ export const uz: TranslationDictionary = {
   "header.home": "Bosh sahifa",
   "header.courses": "Kurslar",
   "header.catalog": "Kurslar katalogi",
+  "header.tools": "Asboblar",
   "header.account": "Kabinet",
   "header.myLearning": "Mening o'qishim",
   "header.certificates": "Sertifikatlar",

@@ -49,6 +49,7 @@ export const qq: TranslationDictionary = {
   "header.home": "Bas bet",
   "header.courses": "Kurslar",
   "header.catalog": "Kurslar katalogı",
+  "header.tools": "Ásbaplar",
   "header.account": "Kabinet",
   "header.myLearning": "Meniń oqıwım",
   "header.certificates": "Sertifikatlar",

@@ -9,59 +9,62 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteImport } from './routes/_auth'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
-import { Route as PublicRouteImport } from './routes/_public'
-import { Route as AuthLoginRouteImport } from './routes/_auth.login'
-import { Route as AuthRegisterRouteImport } from './routes/_auth.register'
-import { Route as PublicIndexRouteImport } from './routes/_public.index'
-import { Route as PublicPrivacyRouteImport } from './routes/_public.privacy'
-import { Route as PublicTermsRouteImport } from './routes/_public.terms'
-import { Route as LessonIdRouteImport } from './routes/lesson.$id'
-import { Route as AuthenticatedAccountIndexRouteImport } from './routes/_authenticated.account.index'
-import { Route as AuthenticatedAccountCertificatesRouteImport } from './routes/_authenticated.account.certificates'
-import { Route as AuthenticatedAccountSessionsRouteImport } from './routes/_authenticated.account.sessions'
-import { Route as AuthenticatedAccountSettingsRouteImport } from './routes/_authenticated.account.settings'
-import { Route as PublicCoursesIndexRouteImport } from './routes/_public.courses.index'
-import { Route as PublicCoursesSlugRouteImport } from './routes/_public.courses.$slug'
-import { Route as PublicCertificatesVerifyCodeRouteImport } from './routes/_public.certificates.verify.$code'
+import { Route as AuthRouteRouteImport } from './routes/_auth/route'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as PublicRouteRouteImport } from './routes/_public/route'
+import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
+import { Route as PublicIndexRouteImport } from './routes/_public/index'
+import { Route as PublicPrivacyRouteImport } from './routes/_public/privacy'
+import { Route as PublicTermsRouteImport } from './routes/_public/terms'
+import { Route as LessonIdRouteImport } from './routes/lesson/$id'
+import { Route as AuthenticatedAccountIndexRouteImport } from './routes/_authenticated/account/index'
+import { Route as AuthenticatedAccountCertificatesRouteImport } from './routes/_authenticated/account/certificates'
+import { Route as AuthenticatedAccountSessionsRouteImport } from './routes/_authenticated/account/sessions'
+import { Route as AuthenticatedAccountSettingsRouteImport } from './routes/_authenticated/account/settings'
+import { Route as PublicCoursesIndexRouteImport } from './routes/_public/courses/index'
+import { Route as PublicCoursesSlugRouteImport } from './routes/_public/courses/$slug'
+import { Route as PublicToolsIndexRouteImport } from './routes/_public/tools/index'
+import { Route as PublicToolsBookletPrinterRouteImport } from './routes/_public/tools/booklet-printer'
+import { Route as PublicToolsQrGeneratorRouteImport } from './routes/_public/tools/qr-generator'
+import { Route as PublicCertificatesVerifyCodeRouteImport } from './routes/_public/certificates/verify/$code'
 
-const AuthRoute = AuthRouteImport.update({
+const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PublicRoute = PublicRouteImport.update({
+const PublicRouteRoute = PublicRouteRouteImport.update({
   id: '/_public',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => AuthRoute,
+  getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: '/register',
   path: '/register',
-  getParentRoute: () => AuthRoute,
+  getParentRoute: () => AuthRouteRoute,
 } as any)
 const PublicIndexRoute = PublicIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => PublicRoute,
+  getParentRoute: () => PublicRouteRoute,
 } as any)
 const PublicPrivacyRoute = PublicPrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
-  getParentRoute: () => PublicRoute,
+  getParentRoute: () => PublicRouteRoute,
 } as any)
 const PublicTermsRoute = PublicTermsRouteImport.update({
   id: '/terms',
   path: '/terms',
-  getParentRoute: () => PublicRoute,
+  getParentRoute: () => PublicRouteRoute,
 } as any)
 const LessonIdRoute = LessonIdRouteImport.update({
   id: '/lesson/$id',
@@ -72,41 +75,57 @@ const AuthenticatedAccountIndexRoute =
   AuthenticatedAccountIndexRouteImport.update({
     id: '/account/',
     path: '/account/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAccountCertificatesRoute =
   AuthenticatedAccountCertificatesRouteImport.update({
     id: '/account/certificates',
     path: '/account/certificates',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAccountSessionsRoute =
   AuthenticatedAccountSessionsRouteImport.update({
     id: '/account/sessions',
     path: '/account/sessions',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAccountSettingsRoute =
   AuthenticatedAccountSettingsRouteImport.update({
     id: '/account/settings',
     path: '/account/settings',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const PublicCoursesIndexRoute = PublicCoursesIndexRouteImport.update({
   id: '/courses/',
   path: '/courses/',
-  getParentRoute: () => PublicRoute,
+  getParentRoute: () => PublicRouteRoute,
 } as any)
 const PublicCoursesSlugRoute = PublicCoursesSlugRouteImport.update({
   id: '/courses/$slug',
   path: '/courses/$slug',
-  getParentRoute: () => PublicRoute,
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicToolsIndexRoute = PublicToolsIndexRouteImport.update({
+  id: '/tools/',
+  path: '/tools/',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicToolsBookletPrinterRoute =
+  PublicToolsBookletPrinterRouteImport.update({
+    id: '/tools/booklet-printer',
+    path: '/tools/booklet-printer',
+    getParentRoute: () => PublicRouteRoute,
+  } as any)
+const PublicToolsQrGeneratorRoute = PublicToolsQrGeneratorRouteImport.update({
+  id: '/tools/qr-generator',
+  path: '/tools/qr-generator',
+  getParentRoute: () => PublicRouteRoute,
 } as any)
 const PublicCertificatesVerifyCodeRoute =
   PublicCertificatesVerifyCodeRouteImport.update({
     id: '/certificates/verify/$code',
     path: '/certificates/verify/$code',
-    getParentRoute: () => PublicRoute,
+    getParentRoute: () => PublicRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -120,8 +139,11 @@ export interface FileRoutesByFullPath {
   '/account/sessions': typeof AuthenticatedAccountSessionsRoute
   '/account/settings': typeof AuthenticatedAccountSettingsRoute
   '/courses/$slug': typeof PublicCoursesSlugRoute
+  '/tools/booklet-printer': typeof PublicToolsBookletPrinterRoute
+  '/tools/qr-generator': typeof PublicToolsQrGeneratorRoute
   '/account/': typeof AuthenticatedAccountIndexRoute
   '/courses/': typeof PublicCoursesIndexRoute
+  '/tools/': typeof PublicToolsIndexRoute
   '/certificates/verify/$code': typeof PublicCertificatesVerifyCodeRoute
 }
 export interface FileRoutesByTo {
@@ -135,15 +157,18 @@ export interface FileRoutesByTo {
   '/account/sessions': typeof AuthenticatedAccountSessionsRoute
   '/account/settings': typeof AuthenticatedAccountSettingsRoute
   '/courses/$slug': typeof PublicCoursesSlugRoute
+  '/tools/booklet-printer': typeof PublicToolsBookletPrinterRoute
+  '/tools/qr-generator': typeof PublicToolsQrGeneratorRoute
   '/account': typeof AuthenticatedAccountIndexRoute
   '/courses': typeof PublicCoursesIndexRoute
+  '/tools': typeof PublicToolsIndexRoute
   '/certificates/verify/$code': typeof PublicCertificatesVerifyCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_auth': typeof AuthRouteWithChildren
-  '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/_public': typeof PublicRouteWithChildren
+  '/_auth': typeof AuthRouteRouteWithChildren
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_public': typeof PublicRouteRouteWithChildren
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
   '/_public/privacy': typeof PublicPrivacyRoute
@@ -154,8 +179,11 @@ export interface FileRoutesById {
   '/_authenticated/account/sessions': typeof AuthenticatedAccountSessionsRoute
   '/_authenticated/account/settings': typeof AuthenticatedAccountSettingsRoute
   '/_public/courses/$slug': typeof PublicCoursesSlugRoute
+  '/_public/tools/booklet-printer': typeof PublicToolsBookletPrinterRoute
+  '/_public/tools/qr-generator': typeof PublicToolsQrGeneratorRoute
   '/_authenticated/account/': typeof AuthenticatedAccountIndexRoute
   '/_public/courses/': typeof PublicCoursesIndexRoute
+  '/_public/tools/': typeof PublicToolsIndexRoute
   '/_public/certificates/verify/$code': typeof PublicCertificatesVerifyCodeRoute
 }
 export interface FileRouteTypes {
@@ -171,8 +199,11 @@ export interface FileRouteTypes {
     | '/account/sessions'
     | '/account/settings'
     | '/courses/$slug'
+    | '/tools/booklet-printer'
+    | '/tools/qr-generator'
     | '/account/'
     | '/courses/'
+    | '/tools/'
     | '/certificates/verify/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -186,8 +217,11 @@ export interface FileRouteTypes {
     | '/account/sessions'
     | '/account/settings'
     | '/courses/$slug'
+    | '/tools/booklet-printer'
+    | '/tools/qr-generator'
     | '/account'
     | '/courses'
+    | '/tools'
     | '/certificates/verify/$code'
   id:
     | '__root__'
@@ -204,15 +238,18 @@ export interface FileRouteTypes {
     | '/_authenticated/account/sessions'
     | '/_authenticated/account/settings'
     | '/_public/courses/$slug'
+    | '/_public/tools/booklet-printer'
+    | '/_public/tools/qr-generator'
     | '/_authenticated/account/'
     | '/_public/courses/'
+    | '/_public/tools/'
     | '/_public/certificates/verify/$code'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AuthRoute: typeof AuthRouteWithChildren
-  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  PublicRoute: typeof PublicRouteWithChildren
+  AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  PublicRouteRoute: typeof PublicRouteRouteWithChildren
   LessonIdRoute: typeof LessonIdRoute
 }
 
@@ -222,21 +259,21 @@ declare module '@tanstack/react-router' {
       id: '/_auth'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AuthRouteImport
+      preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_public': {
       id: '/_public'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof PublicRouteImport
+      preLoaderRoute: typeof PublicRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth/login': {
@@ -244,35 +281,35 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof AuthLoginRouteImport
-      parentRoute: typeof AuthRoute
+      parentRoute: typeof AuthRouteRoute
     }
     '/_auth/register': {
       id: '/_auth/register'
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof AuthRegisterRouteImport
-      parentRoute: typeof AuthRoute
+      parentRoute: typeof AuthRouteRoute
     }
     '/_public/': {
       id: '/_public/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof PublicIndexRouteImport
-      parentRoute: typeof PublicRoute
+      parentRoute: typeof PublicRouteRoute
     }
     '/_public/privacy': {
       id: '/_public/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PublicPrivacyRouteImport
-      parentRoute: typeof PublicRoute
+      parentRoute: typeof PublicRouteRoute
     }
     '/_public/terms': {
       id: '/_public/terms'
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof PublicTermsRouteImport
-      parentRoute: typeof PublicRoute
+      parentRoute: typeof PublicRouteRoute
     }
     '/lesson/$id': {
       id: '/lesson/$id'
@@ -286,108 +323,137 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account/'
       preLoaderRoute: typeof AuthenticatedAccountIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/account/certificates': {
       id: '/_authenticated/account/certificates'
       path: '/account/certificates'
       fullPath: '/account/certificates'
       preLoaderRoute: typeof AuthenticatedAccountCertificatesRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/account/sessions': {
       id: '/_authenticated/account/sessions'
       path: '/account/sessions'
       fullPath: '/account/sessions'
       preLoaderRoute: typeof AuthenticatedAccountSessionsRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/account/settings': {
       id: '/_authenticated/account/settings'
       path: '/account/settings'
       fullPath: '/account/settings'
       preLoaderRoute: typeof AuthenticatedAccountSettingsRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_public/courses/': {
       id: '/_public/courses/'
       path: '/courses'
       fullPath: '/courses/'
       preLoaderRoute: typeof PublicCoursesIndexRouteImport
-      parentRoute: typeof PublicRoute
+      parentRoute: typeof PublicRouteRoute
     }
     '/_public/courses/$slug': {
       id: '/_public/courses/$slug'
       path: '/courses/$slug'
       fullPath: '/courses/$slug'
       preLoaderRoute: typeof PublicCoursesSlugRouteImport
-      parentRoute: typeof PublicRoute
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/tools/': {
+      id: '/_public/tools/'
+      path: '/tools'
+      fullPath: '/tools/'
+      preLoaderRoute: typeof PublicToolsIndexRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/tools/booklet-printer': {
+      id: '/_public/tools/booklet-printer'
+      path: '/tools/booklet-printer'
+      fullPath: '/tools/booklet-printer'
+      preLoaderRoute: typeof PublicToolsBookletPrinterRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
+    '/_public/tools/qr-generator': {
+      id: '/_public/tools/qr-generator'
+      path: '/tools/qr-generator'
+      fullPath: '/tools/qr-generator'
+      preLoaderRoute: typeof PublicToolsQrGeneratorRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
     '/_public/certificates/verify/$code': {
       id: '/_public/certificates/verify/$code'
       path: '/certificates/verify/$code'
       fullPath: '/certificates/verify/$code'
       preLoaderRoute: typeof PublicCertificatesVerifyCodeRouteImport
-      parentRoute: typeof PublicRoute
+      parentRoute: typeof PublicRouteRoute
     }
   }
 }
 
-interface AuthRouteChildren {
+interface AuthRouteRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
 }
 
-const AuthRouteChildren: AuthRouteChildren = {
+const AuthRouteRouteChildren: AuthRouteRouteChildren = {
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
 }
 
-const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
+  AuthRouteRouteChildren,
+)
 
-interface AuthenticatedRouteChildren {
+interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountCertificatesRoute: typeof AuthenticatedAccountCertificatesRoute
   AuthenticatedAccountSessionsRoute: typeof AuthenticatedAccountSessionsRoute
   AuthenticatedAccountSettingsRoute: typeof AuthenticatedAccountSettingsRoute
   AuthenticatedAccountIndexRoute: typeof AuthenticatedAccountIndexRoute
 }
 
-const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountCertificatesRoute: AuthenticatedAccountCertificatesRoute,
   AuthenticatedAccountSessionsRoute: AuthenticatedAccountSessionsRoute,
   AuthenticatedAccountSettingsRoute: AuthenticatedAccountSettingsRoute,
   AuthenticatedAccountIndexRoute: AuthenticatedAccountIndexRoute,
 }
 
-const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
-  AuthenticatedRouteChildren,
-)
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
-interface PublicRouteChildren {
+interface PublicRouteRouteChildren {
   PublicPrivacyRoute: typeof PublicPrivacyRoute
   PublicTermsRoute: typeof PublicTermsRoute
   PublicIndexRoute: typeof PublicIndexRoute
   PublicCoursesSlugRoute: typeof PublicCoursesSlugRoute
+  PublicToolsBookletPrinterRoute: typeof PublicToolsBookletPrinterRoute
+  PublicToolsQrGeneratorRoute: typeof PublicToolsQrGeneratorRoute
   PublicCoursesIndexRoute: typeof PublicCoursesIndexRoute
+  PublicToolsIndexRoute: typeof PublicToolsIndexRoute
   PublicCertificatesVerifyCodeRoute: typeof PublicCertificatesVerifyCodeRoute
 }
 
-const PublicRouteChildren: PublicRouteChildren = {
+const PublicRouteRouteChildren: PublicRouteRouteChildren = {
   PublicPrivacyRoute: PublicPrivacyRoute,
   PublicTermsRoute: PublicTermsRoute,
   PublicIndexRoute: PublicIndexRoute,
   PublicCoursesSlugRoute: PublicCoursesSlugRoute,
+  PublicToolsBookletPrinterRoute: PublicToolsBookletPrinterRoute,
+  PublicToolsQrGeneratorRoute: PublicToolsQrGeneratorRoute,
   PublicCoursesIndexRoute: PublicCoursesIndexRoute,
+  PublicToolsIndexRoute: PublicToolsIndexRoute,
   PublicCertificatesVerifyCodeRoute: PublicCertificatesVerifyCodeRoute,
 }
 
-const PublicRouteWithChildren =
-  PublicRoute._addFileChildren(PublicRouteChildren)
+const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
+  PublicRouteRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
-  AuthRoute: AuthRouteWithChildren,
-  AuthenticatedRoute: AuthenticatedRouteWithChildren,
-  PublicRoute: PublicRouteWithChildren,
+  AuthRouteRoute: AuthRouteRouteWithChildren,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  PublicRouteRoute: PublicRouteRouteWithChildren,
   LessonIdRoute: LessonIdRoute,
 }
 export const routeTree = rootRouteImport

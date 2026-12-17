@@ -93,6 +93,15 @@ export function PublicFooter() {
               </li>
               <li>
                 <Link
+                  to="/tools"
+                  preload={false}
+                  className="transition-colors hover:text-inverse-foreground"
+                >
+                  {t("header.tools")}
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/account"
                   className="transition-colors hover:text-inverse-foreground"
                 >
