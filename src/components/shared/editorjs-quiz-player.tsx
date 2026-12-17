@@ -58,6 +58,27 @@ interface ParsedQuestionData {
   questionType: "single" | "multiple"
   options: EditorJsQuizOption[]
   points: number
+  imageUrl: string | null
+}
+
+const SAFE_RASTER_DATA_URL_REGEX =
+  /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i
+
+function getSafeQuizImageSrc(raw: unknown): string | null {
+  if (typeof raw !== "string") return null
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  if (trimmed.startsWith("data:")) {
+    return SAFE_RASTER_DATA_URL_REGEX.test(trimmed) ? trimmed : null
+  }
+  if (
+    trimmed.startsWith("/uploads/public/") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://")
+  ) {
+    return trimmed
+  }
+  return null
 }
 
 interface QuizDraftStorage {
@@ -123,7 +144,8 @@ function parseQuestionData(
     )
     .map((o) => ({ id: o.id, text: o.text }))
   const points = typeof data.points === "number" ? data.points : 1
-  return { question, questionType, options, points }
+  const imageUrl = getSafeQuizImageSrc(data.imageUrl)
+  return { question, questionType, options, points, imageUrl }
 }
 
 export function EditorJsQuizPlayer({
@@ -213,6 +235,16 @@ export function EditorJsQuizPlayer({
     return new Map(
       questionEntries.map((entry, idx) => [entry.blockId, idx + 1])
     )
+  }, [questionEntries])
+
+  const questionImageByBlockId = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const entry of questionEntries) {
+      if (entry.data.imageUrl) {
+        map.set(entry.blockId, entry.data.imageUrl)
+      }
+    }
+    return map
   }, [questionEntries])
 
   const answeredCount = useMemo(
@@ -590,6 +622,16 @@ export function EditorJsQuizPlayer({
                     </span>
                   </div>
 
+                  {questionImageByBlockId.get(item.blockId) && (
+                    <figure className="mt-3 overflow-hidden rounded-lg border border-border bg-secondary/20">
+                      <img
+                        src={questionImageByBlockId.get(item.blockId)}
+                        alt={item.question}
+                        className="max-h-72 w-full object-contain"
+                      />
+                    </figure>
+                  )}
+
                   <div className="mt-3 space-y-1.5 text-sm">
                     <p className="text-muted-foreground">
                       <span className="font-medium text-foreground">
@@ -711,6 +753,16 @@ export function EditorJsQuizPlayer({
                 <h3 className="mt-2 font-display text-base font-medium">
                   {q.question}
                 </h3>
+
+                {q.imageUrl && (
+                  <figure className="mt-3 overflow-hidden rounded-lg border border-border bg-secondary/20">
+                    <img
+                      src={q.imageUrl}
+                      alt={q.question}
+                      className="max-h-96 w-full object-contain"
+                    />
+                  </figure>
+                )}
 
                 {q.questionType === "single" ? (
                   <RadioGroup
@@ -906,15 +958,23 @@ function EditorJsStaticBlock({ block }: { block: EditorJsBlock }) {
 
   if (block.type === "image") {
     const file = data.file as { url?: string } | undefined
-    const url = typeof data.url === "string" ? data.url : file?.url
+    const url = getSafeQuizImageSrc(
+      typeof data.url === "string" ? data.url : file?.url
+    )
     if (!url) return null
+    const caption = typeof data.caption === "string" ? data.caption.trim() : ""
     return (
-      <figure className="overflow-hidden rounded-lg border border-border">
+      <figure className="overflow-hidden rounded-lg border border-border bg-secondary/20">
         <img
           src={url}
-          alt={typeof data.caption === "string" ? data.caption : ""}
+          alt={caption}
           className="max-h-96 w-full object-contain"
         />
+        {caption && (
+          <figcaption className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
+            {caption}
+          </figcaption>
+        )}
       </figure>
     )
   }
