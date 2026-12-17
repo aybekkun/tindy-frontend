@@ -1,9 +1,10 @@
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import type { QueryClient } from "@tanstack/react-query"
 import {
   createRootRouteWithContext,
   Link,
   Outlet,
+  useRouterState,
 } from "@tanstack/react-router"
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools"
 
@@ -22,6 +23,14 @@ export type RouterContext = {
   queryClient: QueryClient
 }
 
+const YANDEX_METRIKA_ID = 106779517
+
+type YandexMetrikaFn = (...args: unknown[]) => void
+
+function getYandexMetrika(): YandexMetrikaFn | undefined {
+  return (window as Window & { ym?: YandexMetrikaFn }).ym
+}
+
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -32,6 +41,20 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext()
   const status = useAuthStore((s) => s.status)
   const sessionQuery = useSession()
+  const routerHref = useRouterState({ select: (s) => s.location.href })
+  const prevUrlRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    const currentUrl = window.location.href
+    if (prevUrlRef.current === null) {
+      prevUrlRef.current = currentUrl
+      return
+    }
+    if (currentUrl === prevUrlRef.current) return
+    const referer = prevUrlRef.current
+    prevUrlRef.current = currentUrl
+    getYandexMetrika()?.(YANDEX_METRIKA_ID, "hit", currentUrl, { referer })
+  }, [routerHref])
 
   // Single-flight Better Auth session sync with Zustand LMS profile store
   useEffect(() => {
