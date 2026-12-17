@@ -58,18 +58,19 @@ export interface ToolsCatalogCopy {
 
 const ruCatalog: ToolsCatalogCopy = {
   seo: {
-    title: "Бесплатные инструменты",
+    title: "Бесплатные инструменты — tindy.uz",
     description:
-      "Браузерные инструменты от Tindy без регистрации и отправки данных на сервер: генератор QR-кодов и калькулятор двусторонней печати документов и буклетов.",
+      "Бесплатные онлайн-инструменты от tindy.uz для учёбы, работы за компьютером и офисных задач: генератор QR-кодов и калькулятор двусторонней печати документов и буклетов.",
     keywords: [
       "инструменты онлайн",
       "генератор QR кода",
       "двусторонняя печать буклетов",
-      "Tindy",
+      "компьютерные курсы",
+      "tindy.uz",
     ],
-    collectionName: "Бесплатные инструменты Tindy",
+    collectionName: "Бесплатные инструменты tindy.uz",
     collectionDesc:
-      "Набор автономных браузерных инструментов: генератор QR-кодов и помощник двусторонней печати.",
+      "Набор автономных браузерных инструментов от платформы обучения IT и работе на компьютере tindy.uz: генератор QR-кодов и помощник двусторонней печати.",
     breadcrumbHome: "Главная",
     breadcrumbTools: "Инструменты",
   },
@@ -112,19 +113,19 @@ const ruCatalog: ToolsCatalogCopy = {
     telegramButton: "Написать в Telegram",
     variants: {
       catalog: {
-        title: "Хотите научиться создавать такие веб-инструменты сами?",
+        title: "Хотите уверенно работать на компьютере и освоить IT?",
         description:
-          "На платформе Tindy вас ждут практические IT-курсы по frontend, backend и современной архитектуре — или напишите нам в Telegram, если нужна помощь с обучением.",
+          "На платформе tindy.uz вас ждут понятные видеокурсы по компьютерной грамотности, офисным программам и современным IT-навыкам — или напишите нам в Telegram, если нужна помощь с выбором обучения.",
       },
       qr: {
-        title: "Осваивайте frontend-разработку и практикуйтесь на реальных проектах",
+        title: "Изучайте компьютер и полезные IT-инструменты на практике",
         description:
-          "Изучайте React, TypeScript и работу с браузерными API на курсах Tindy. По всем вопросам по обучению пишите в нашу поддержку в Telegram.",
+          "Осваивайте работу за компьютером, цифровые сервисы и прикладные IT-навыки с нуля на курсах tindy.uz. По всем вопросам об обучении пишите в нашу поддержку в Telegram.",
       },
       booklet: {
-        title: "Готовите конспекты к печати для учёбы?",
+        title: "Готовите документы или конспекты к печати?",
         description:
-          "Посмотрите каталог видеокурсов Tindy с материалами для скачивания и тестами, или напишите в поддержку в Telegram, если нужен совет по выбору программы.",
+          "Посмотрите каталог видеокурсов tindy.uz по работе с компьютером, Word, PDF и основам IT — или напишите в поддержку в Telegram, если нужен совет по выбору курса.",
       },
     },
   },
@@ -132,18 +133,19 @@ const ruCatalog: ToolsCatalogCopy = {
 
 const uzCatalog: ToolsCatalogCopy = {
   seo: {
-    title: "Bepul vositalar",
+    title: "Bepul vositalar — tindy.uz",
     description:
-      "Tindy brauzer vositalari ro'yxatdan o'tishsiz va serverga ma'lumot yubormasdan ishlaydi: QR-kod generatori va bir tomonlama printerda ikki tomonlama chop etish kalkulyatori.",
+      "O'qish, kompyuterda ishlash va ofis vazifalari uchun tindy.uz bepul onlayn vositalari: QR-kod generatori va bir tomonlama printerda ikki tomonlama chop etish kalkulyatori.",
     keywords: [
       "onlayn vositalar",
       "QR kod generatori",
       "ikki tomonlama chop etish",
-      "Tindy",
+      "kompyuter kurslari",
+      "tindy.uz",
     ],
-    collectionName: "Tindy bepul vositalari",
+    collectionName: "tindy.uz bepul vositalari",
     collectionDesc:
-      "Avtonom brauzer vositalari to'plami: QR-kod generatori va chop etish yordamchisi.",
+      "IT va kompyuter savodxonligi ta'lim platformasi tindy.uz ning avtonom brauzer vositalari to'plami: QR-kod generatori va chop etish yordamchisi.",
     breadcrumbHome: "Bosh sahifa",
     breadcrumbTools: "Asboblar",
   },
@@ -186,19 +188,19 @@ const uzCatalog: ToolsCatalogCopy = {
     telegramButton: "Telegram'da yozish",
     variants: {
       catalog: {
-        title: "Shunday veb-vositalarni o'zingiz yaratishni o'rganmoqchimisiz?",
+        title: "Kompyuterda ishonchli ishlash va IT sohasini o'rganishni xohlaysizmi?",
         description:
-          "Tindy platformasida frontend, backend va zamonaviy arxitektura bo'yicha amaliy IT-kurslar kutmoqda — savollaringiz bo'lsa, Telegram qo'llab-quvvatlashga yozing.",
+          "tindy.uz platformasida kompyuter savodxonligi, ofis dasturlari va zamonaviy IT ko'nikmalari bo'yicha tushunarli video kurslar kutmoqda — savollaringiz bo'lsa, Telegram qo'llab-quvvatlashga yozing.",
       },
       qr: {
-        title: "Frontend dasturlashni real loyihalarda o'zlashtiring",
+        title: "Kompyuter va foydali IT-vositalarni amaliyotda o'zlashtiring",
         description:
-          "Tindy kurslarida React, TypeScript va brauzer API'lari bilan ishlashni o'rganing. Ta'lim bo'yicha barcha savollar uchun Telegram'ga yozing.",
+          "tindy.uz kurslarida kompyuterda ishlash, raqamli xizmatlar va amaliy IT ko'nikmalarini noldan o'rganing. Ta'lim bo'yicha barcha savollar uchun Telegram'ga yozing.",
       },
       booklet: {
-        title: "O'qish uchun konspektlarni chop etishga tayyorlayapsizmi?",
+        title: "Hujjatlar yoki konspektlarni chop etishga tayyorlayapsizmi?",
         description:
-          "Yuklab olinadigan materiallar va testlarga ega Tindy video kurslari katalogini ko'ring yoki dastur tanlash uchun Telegram'ga murojaat qiling.",
+          "Kompyuter, Word, PDF va IT asoslari bo'yicha tindy.uz video kurslari katalogini ko'ring yoki kurs tanlash uchun Telegram'ga murojaat qiling.",
       },
     },
   },
@@ -206,18 +208,19 @@ const uzCatalog: ToolsCatalogCopy = {
 
 const qqCatalog: ToolsCatalogCopy = {
   seo: {
-    title: "Biypul ásbaplar",
+    title: "Biypul ásbaplar — tindy.uz",
     description:
-      "Tindy brauzer ásbapları dizimnen ótiwsiz hám serverge maǵlıwmat jibermesten isleydi: QR-kod generatorı hám bir tárepleme printerde eki tárepleme basıp shıǵarıw kalkulyatorı.",
+      "Oqıw, kompyuterde islew hám ofis tapsırmaları ushın tindy.uz biypul onlayn ásbapları: QR-kod generatorı hám bir tárepleme printerde eki tárepleme basıp shıǵarıw kalkulyatorı.",
     keywords: [
       "onlayn ásbaplar",
       "QR kod generatorı",
       "eki tárepleme basıp shıǵarıw",
-      "Tindy",
+      "kompyuter kursları",
+      "tindy.uz",
     ],
-    collectionName: "Tindy biypul ásbapları",
+    collectionName: "tindy.uz biypul ásbapları",
     collectionDesc:
-      "Avtonom brauzer ásbapları toplamı: QR-kod generatorı hám basıp shıǵarıw járdemshisi.",
+      "IT hám kompyuter sawatlılıǵı bilimlendiriw platforması tindy.uz dıń avtonom brauzer ásbapları toplamı: QR-kod generatorı hám basıp shıǵarıw járdemshisi.",
     breadcrumbHome: "Bas bet",
     breadcrumbTools: "Ásbaplar",
   },
@@ -260,19 +263,19 @@ const qqCatalog: ToolsCatalogCopy = {
     telegramButton: "Telegram arqalı jazıw",
     variants: {
       catalog: {
-        title: "Usınday veb-ásbaplardı ózińiz jaratıwdı úyrengińiz kele me?",
+        title: "Kompyuterde isenimli islewdi hám IT tarawın úyrengińiz kele me?",
         description:
-          "Tindy platformasında frontend, backend hám zamanagóy arxitektura boyınsha ámeliy IT-kurslar bar — sorawlarıńız bolsa, Telegram qollap-quwatlawǵa jazıń.",
+          "tindy.uz platformasında kompyuter sawatlılıǵı, ofis baǵdarlamaları hám zamanagóy IT kónlikpeleri boyınsha túsinikli video kurslar bar — sorawlarıńız bolsa, Telegram qollap-quwatlawǵa jazıń.",
       },
       qr: {
-        title: "Frontend baǵdarlamalawdı real joybarlarda ózlestiriń",
+        title: "Kompyuter hám paydalı IT-ásbaplardı ámeliyatta ózlestiriń",
         description:
-          "Tindy kurslarında React, TypeScript hám brauzer API menen islesiwdi úyreniń. Oqıw boyınsha barlıq sorawlar ushın Telegramǵa jazıń.",
+          "tindy.uz kurslarında kompyuterde islew, sanlı xızmetler hám ámeliy IT kónlikpelerin nólden úyreniń. Oqıw boyınsha barlıq sorawlar ushın Telegramǵa jazıń.",
       },
       booklet: {
-        title: "Oqıw ushın konspektlerdi basıp shıǵarıwǵa tayarlap atırsız ba?",
+        title: "Hújjetler yamasa konspektlerdi basıp shıǵarıwǵa tayarlap atırsız ba?",
         description:
-          "Júklep alınatuǵın materiallar hám testleri bar Tindy video kursları katalogın kóriń yamasa baǵdarlama tańlaw ushın Telegramǵa xabarlasıń.",
+          "Kompyuter, Word, PDF hám IT tiykarları boyınsha tindy.uz video kursları katalogın kóriń yamasa kurs tańlaw ushın Telegramǵa xabarlasıń.",
       },
     },
   },

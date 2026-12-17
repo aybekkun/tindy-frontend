@@ -218,8 +218,9 @@ const ruBooklet: BookletPrinterCopy = {
       "печать 4 страницы на листе А6",
       "печать книги формата А5 на А4",
       "разбивка книги на тетради",
+      "tindy.uz",
     ],
-    appName: "Двусторонняя печать и буклеты Tindy",
+    appName: "Двусторонняя печать и буклеты tindy.uz",
     featureList: [
       "Ручная двусторонняя печать 1, 2 и 4 страниц на одной стороне листа A4",
       "Спуск полос для буклетов A5 и карманных книжек A6 с разбивкой на тетради",
@@ -517,8 +518,9 @@ const uzBooklet: BookletPrinterCopy = {
       "broshyura sahifalar tartibi",
       "A5 kitob chop etish",
       "A6 buklet",
+      "tindy.uz",
     ],
-    appName: "Tindy ikki tomonlama chop etish va bukletlar",
+    appName: "tindy.uz ikki tomonlama chop etish va bukletlar",
     featureList: [
       "A4 varaqning bir tomonida 1, 2 va 4 sahifali qo'lda ikki tomonlama chop etish",
       "Daftarlarga bo'lingan A5 bukletlar va A6 cho'ntak kitobchalari uchun sahifa tushirish",
@@ -818,8 +820,9 @@ const qqBooklet: BookletPrinterCopy = {
       "broshyura betler tártibi",
       "A5 kitap basıp shıǵarıw",
       "A6 buklet",
+      "tindy.uz",
     ],
-    appName: "Tindy eki tárepleme basıp shıǵarıw hám bukletler",
+    appName: "tindy.uz eki tárepleme basıp shıǵarıw hám bukletler",
     featureList: [
       "A4 qaǵazdıń bir tárepinde 1, 2 hám 4 betli qolda eki tárepleme basıp shıǵarıw",
       "Dápterlerge bólingen A5 bukletler hám A6 qalta kitapshaları ushın bet ornalastırıw",

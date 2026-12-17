@@ -147,8 +147,9 @@ const ruQr: QrGeneratorCopy = {
       "QR код для Wi-Fi",
       "QR код визитка vCard",
       "QR код с логотипом",
+      "tindy.uz",
     ],
-    appName: "Бесплатный генератор QR-кодов Tindy",
+    appName: "Бесплатный генератор QR-кодов tindy.uz",
     featureList: [
       "Генерация QR для URL, текста, Wi-Fi, Telegram, телефона и vCard",
       "Настройка цветов и контроль контрастности",
@@ -315,8 +316,9 @@ const uzQr: QrGeneratorCopy = {
       "QR kod yuklab olish PNG SVG",
       "Wi-Fi uchun QR kod",
       "vCard vizitka QR kod",
+      "tindy.uz",
     ],
-    appName: "Tindy bepul QR-kod generatori",
+    appName: "tindy.uz bepul QR-kod generatori",
     featureList: [
       "URL, matn, Wi-Fi, Telegram, telefon va vCard uchun QR yaratish",
       "Ranglarni sozlash va kontrast nazorati",
@@ -488,8 +490,9 @@ const qqQr: QrGeneratorCopy = {
       "QR kod júklep alıw PNG SVG",
       "Wi-Fi ushın QR kod",
       "vCard vizitka QR kod",
+      "tindy.uz",
     ],
-    appName: "Tindy biypul QR-kod generatorı",
+    appName: "tindy.uz biypul QR-kod generatorı",
     featureList: [
       "URL, tekst, Wi-Fi, Telegram, telefon hám vCard ushın QR jaratıw",
       "Reńlerdi sazlaw hám kontrast baqlawı",
